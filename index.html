@@ -1988,12 +1988,13 @@ function loadAdmin(){
     el("payQr").value = (py.qrImgs || []).join("\n");
     el("payTip").value = py.tip || "";
     renderPayPrev();
+    trackAdminFields();
     renderOrderList();
   }
   if(el("payOn")){
     data.pay = {
       on: !!el("payOn").checked,
-      qrImgs: splitLines(el("payQr").value),
+      qrImgs: splitLines(keepOrVal("payQr", ((data.pay && data.pay.qrImgs) || []).join("\n"))),
       tip: (el("payTip").value || "").trim()
     };
   }
@@ -2473,6 +2474,20 @@ bindIconUpload("fileTitleImg", "inpTitleImg");
   });
 })();
 
+function trackField(id){
+  var e = el(id); if(!e || e.__trk) return; e.__trk = true; e.__dirty = false;
+  e.addEventListener("input", function(){ e.__dirty = true; });
+  e.addEventListener("change", function(){ e.__dirty = true; });
+}
+function keepOrVal(id, oldVal){
+  var e = el(id); if(!e) return oldVal;
+  var v = (e.value || "").trim();
+  if(v === "" && !e.__dirty && oldVal) return oldVal;
+  return e.value;
+}
+function trackAdminFields(){
+  ["inpTitle","inpTitleImg","inpBanner","inpBannerVids","payQr","payTip","inpQQ","inpNotice","inpFooter","inpFooterLink"].forEach(trackField);
+}
 function renderPayPrev(){
   var box = el("payQrPrev"); if(!box) return;
   var urls = splitLines(el("payQr") ? el("payQr").value : "");
@@ -2529,9 +2544,11 @@ function collectForm(){
     if(o) t.on = !!o.checked;
   });
   data.title = el("inpTitle").value.trim() || DEFAULT.title;
-  data.titleImg = el("inpTitleImg").value.trim();
-  data.banner = el("inpBanner").value.trim();
-  data.bannerVids = el("inpBannerVids") ? splitLines(el("inpBannerVids").value) : (data.bannerVids || []);
+  data.titleImg = keepOrVal("inpTitleImg", data.titleImg).trim();
+  data.banner = keepOrVal("inpBanner", data.banner).trim();
+  data.bannerVids = el("inpBannerVids")
+    ? splitLines(keepOrVal("inpBannerVids", (data.bannerVids || []).join("\n")))
+    : (data.bannerVids || []);
   if(el("inpBannerAuto")) data.bannerAuto = !!el("inpBannerAuto").checked;
   collectHub();
   if(el("inpDyVids")) data.dyVids = splitLines(el("inpDyVids").value);
