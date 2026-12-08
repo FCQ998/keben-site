@@ -2070,13 +2070,6 @@ function loadAdmin(){
     trackAdminFields();
     renderOrderList();
   }
-  if(el("payOn")){
-    data.pay = {
-      on: !!el("payOn").checked,
-      qrImgs: splitLines(keepOrVal("payQr", ((data.pay && data.pay.qrImgs) || []).join("\n"))),
-      tip: (el("payTip").value || "").trim()
-    };
-  }
   if(el("claimOn")){
     var cg = data.claim || {};
     el("claimOn").checked = !!cg.on;
@@ -2614,6 +2607,13 @@ function delOrder(id){
   }).catch(function(e){ alert("删除失败：" + (e.message || "检查网络")); });
 }
 function collectForm(){
+  if(el("payOn") && el("payQr")){
+    data.pay = Object.assign({}, data.pay || {}, {
+      on: !!el("payOn").checked,
+      qrImgs: splitLines(keepOrVal("payQr", ((data.pay && data.pay.qrImgs) || []).join("\n"))),
+      tip: (el("payTip") ? (el("payTip").value || "") : ((data.pay && data.pay.tip) || "")).trim()
+    });
+  }
   ensureQuick();
   collectBot();
   data.quickTiles.forEach(function(t){
