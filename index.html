@@ -222,6 +222,10 @@
   .rank-sub{font-size:12px;color:#8a6a1f;margin-top:4px;}
   .rank-badge{display:inline-block;margin-top:10px;padding:5px 14px;border-radius:999px;font-size:12px;font-weight:700;
     color:#fff;background:linear-gradient(160deg,#b98d31,#8a6516);box-shadow:0 6px 14px rgba(140,105,30,.3);}
+  .rank-back-big{display:block;margin:auto 26px 12px;width:calc(100% - 52px);height:46px;border-radius:15px;border:1px solid #ecd9b0;
+    background:linear-gradient(180deg,#fffefa,#f9eecd);color:#7a5c1f;font-size:14.5px;font-weight:800;
+    box-shadow:0 5px 0 #e4cf9f,0 10px 18px rgba(140,105,30,.18);}
+  .rank-back-big:active{transform:translateY(4px);box-shadow:0 1px 0 #e4cf9f,0 4px 10px rgba(140,105,30,.18);}
   .rank-back{display:block;margin:0 12px 10px auto;padding:7px 14px;border-radius:11px;border:1px solid #ecdfc2;background:#fffdf7;color:#8a6a1f;font-size:12.5px;font-weight:700;box-shadow:0 3px 0 #e9dcc0;}
   .rank-card{margin:0 12px 10px;padding:14px;border-radius:18px;background:linear-gradient(180deg,#fffdf7,#faf1dc);
     box-shadow:0 6px 0 #efe0c3,0 12px 22px rgba(140,105,30,.14);border:1px solid #f0e2c6;}
@@ -923,6 +927,7 @@
       </div>
     </div>
     <div class="rank-list" id="rankList"></div>
+    <button class="rank-back-big" onclick="setTab('card')">‹ 返回多功能</button>
   </div>
 
   <div class="page" id="viewMe" style="gap:12px;">
@@ -2206,20 +2211,117 @@ function bindGalleryUpload(fileId, textId){
     e.target.value = "";
   });
 }
+function shrinkImageFile(file, maxSide){
+  return new Promise(function(resolve, reject){
+    var url = URL.createObjectURL(file);
+    var im = new Image();
+    var done = false;
+    var fin = function(){
+      if(done) return; done = true;
+      try{ URL.revokeObjectURL(url); }catch(e){}
+    };
+    im.onload = function(){
+      try{
+        var w = im.naturalWidth || 1, h = im.naturalHeight || 1;
+        var sc = Math.min(1, maxSide / Math.max(w, h));
+        var cw = Math.max(1, Math.round(w * sc)), ch = Math.max(1, Math.round(h * sc));
+        var cv = document.createElement("canvas"); cv.width = cw; cv.height = ch;
+        var ctx = cv.getContext("2d");
+        ctx.drawImage(im, 0, 0, cw, ch);
+        var out = "";
+        try{ out = cv.toDataURL("image/webp", 0.82); }catch(e){}
+        if(!out || out.length < 20) out = cv.toDataURL("image/jpeg", 0.85);
+        fin(); resolve(out);
+      }catch(e){ fin(); reject(new Error("图片压缩失败")); }
+    };
+    im.onerror = function(){ fin(); reject(new Error("这张图解码不了，请换个格式或用链接")); };
+    im.src = url;
+  });
+}
+function compressAvatarVideo(file){
+  return new Promise(function(resolve, reject){
+    var url = URL.createObjectURL(file);
+    var v = document.createElement("video");
+    v.src = url; v.muted = true; v.playsInline = true; v.preload = "auto";
+    var done = false;
+    var fail = function(m){ if(done) return; done = true; try{URL.revokeObjectURL(url);}catch(e){}; reject(new Error(m)); };
+    v.onloadedmetadata = function(){
+      var w = v.videoWidth || 480, h = v.videoHeight || 480;
+      var sc = Math.min(1, 260 / Math.max(w, h));
+      var cw = Math.max(2, Math.round(w * sc / 2) * 2), ch = Math.max(2, Math.round(h * sc / 2) * 2);
+      var cv = document.createElement("canvas"); cv.width = cw; cv.height = ch;
+      var ctx = cv.getContext("2d");
+      var mime = pickVidMime();
+      if(!mime || !cv.captureStream){ fail("这台设备不支持自动压缩"); return; }
+      var dur = Math.min(isFinite(v.duration) ? v.duration : 6, 8);
+      var stream, rec, chunks = [], timer = null, t0 = 0;
+      try{ stream = cv.captureStream(12); }catch(e){ fail("这台设备不支持自动压缩"); return; }
+      try{ rec = new MediaRecorder(stream, {mimeType: mime, videoBitsPerSecond: 150000}); }
+      catch(e){ try{ rec = new MediaRecorder(stream); }catch(e2){ fail("压缩器不可用"); return; } }
+      rec.ondataavailable = function(ev){ if(ev.data && ev.data.size) chunks.push(ev.data); };
+      rec.onstop = function(){
+        if(timer) clearInterval(timer);
+        var blob = new Blob(chunks, {type: (rec.mimeType || mime).split(";")[0]});
+        if(!blob.size){ fail("压缩失败，请改用 mp4 链接"); return; }
+        var fr = new FileReader();
+        fr.onload = function(){
+          if(done) return; done = true;
+          try{ URL.revokeObjectURL(url); }catch(e){}
+          resolve({url: fr.result, size: blob.size});
+        };
+        fr.onerror = function(){ fail("读取失败"); };
+        fr.readAsDataURL(blob);
+      };
+      v.play().then(function(){
+        rec.start(300); t0 = Date.now();
+        timer = setInterval(function(){
+          try{ ctx.drawImage(v, 0, 0, cw, ch); }catch(e){}
+          if(Date.now() - t0 > dur * 1000 + 400){
+            clearInterval(timer); timer = null;
+            try{ rec.stop(); }catch(e){ fail("压缩中断"); }
+          }
+        }, 1000/12);
+      }).catch(function(){ fail("这个视频解不开，请换成 mp4 或用链接"); });
+    };
+    v.onerror = function(){ fail("这个视频格式读不了，请换成 mp4 或用链接"); };
+  });
+}
 function bindIconUpload(fileId, inputId){
   el(fileId).addEventListener("change", function(e){
     var f = e.target.files[0];
     if(!f) return;
-    var isVid = /^video\//.test(f.type || "");
-    if(isVid){
-      alert("视频动图体积太大，不能直接存进页面。\n请先把视频上传到图床/视频托管，拿到 mp4 链接后粘到上面的输入框。");
-      e.target.value = ""; return;
-    }
-    if(f.size > 1.5 * 1024 * 1024){
-      alert("这张图有点大（" + Math.round(f.size/1024) + "KB），存进页面会让云端变慢。\n建议先压缩，或直接用外链地址。");
-    }
-    fileToDataURL(f).then(function(url){ el(inputId).value = url; }).catch(function(err){ alert(err.message); });
+    var box = el(inputId);
+    var nm = f.name || "";
+    var isVid = /^video\//.test(f.type || "") || /\.(mp4|webm|mov|m4v|ogv)$/i.test(nm);
+    var isGif = /^image\/gif/i.test(f.type || "") || /\.gif$/i.test(nm);
     e.target.value = "";
+
+    if(isVid){
+      alert("正在自动压缩动态头像…（视频会被压到很小，几秒钟）");
+      compressAvatarVideo(f).then(function(r){
+        box.value = r.url;
+        alert("✅ 压缩完成：" + Math.round(f.size/1024) + "KB → " + Math.round(r.size/1024) + "KB\n点底部「保存并上线」后就会在首页动起来。");
+      }).catch(function(err){
+        alert("自动压缩失败：" + (err.message || "未知原因") + "\n可以先把视频传到图床，再把 mp4 链接粘到输入框。");
+      });
+      return;
+    }
+
+    if(isGif && f.size > 2 * 1024 * 1024){
+      shrinkImageFile(f, 320).then(function(u){
+        box.value = u;
+        alert("这张 GIF 超过 2MB，已自动截成静态封面省流量。\n想保留动画：把 GIF 压到 2MB 以内，或用 mp4 链接。");
+      }).catch(function(err){ alert(err.message); });
+      return;
+    }
+
+    if(f.size > 260 * 1024 && !isGif){
+      shrinkImageFile(f, 360).then(function(u){ box.value = u; })
+        .catch(function(err){ alert(err.message); });
+      return;
+    }
+
+    fileToDataURL(f).then(function(url){ box.value = url; }).catch(function(err){ alert(err.message); });
   });
 }
 bindBannerUpload();
