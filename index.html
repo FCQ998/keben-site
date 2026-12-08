@@ -1115,6 +1115,7 @@
         <div class="sub-sec">
           <div class="sub-sec" style="margin-bottom:12px;">
             <div class="sub-sec-title">💳 收款码 · 订单</div>
+            <label style="display:flex;align-items:flex-start;gap:8px;font-size:13px;margin:10px 0;line-height:1.6;"><input type="checkbox" id="payAuto" style="margin-top:2px;flex-shrink:0;"><span>客户提交订单后<b>自动发卡</b>（默认关闭：关闭时订单等你点「确认收款」才发，最安全；打开后任何人填个假订单号也能领卡）</span></label>
             <label style="display:flex;align-items:center;gap:8px;font-size:13px;margin:10px 0;"><input type="checkbox" id="payOn"> 开启购买（<b style="color:#f53f3f;">勾上</b>客户点卡密按钮才会显示你的收款码）</label>
             <label>收款二维码（一行一个链接）</label>
             <textarea id="payQr" rows="2" placeholder="https://..."></textarea>
@@ -2064,6 +2065,7 @@ function loadAdmin(){
         showRoleToast && showRoleToast(on ? "已开启购买，正在保存上线…" : "已关闭购买，正在保存上线…");
       });
     }
+    if(el("payAuto")) el("payAuto").checked = !!py.auto;
     el("payQr").value = (py.qrImgs || []).join("\n");
     el("payTip").value = py.tip || "";
     renderPayPrev();
@@ -2147,8 +2149,16 @@ function removeEntry(k){
   if(role !== "admin"){ alert("仅管理员可删除入口"); return; }
   var m = data.menus.find(function(x){ return x.key === k; });
   if(!m) return;
-  if(!confirm("确定删除入口「"+(m.name||"入口")+"」及其全部内容吗？（需再点保存才会生效）")) return;
+  var orphan = (data.cards || []).filter(function(c){ return c.forKey === k; }).length;
+  var ocnt = (data.orders || []).filter(function(o){ return o.entryKey === k; }).length;
+  var warn = "";
+  if(orphan) warn += "\n\n⚠ 这个入口还有 " + orphan + " 张未售卡密，会一起删掉。";
+  if(ocnt) warn += "\n⚠ 还有 " + ocnt + " 笔订单记录，也会一起删掉。";
+  if(!confirm("确定删除入口「"+(m.name||"入口")+"」及其全部内容吗？" + warn + "\n（需再点保存才会生效）")) return;
+  CARDS_DIRTY = true;
   data.menus = data.menus.filter(function(x){ return x.key !== k; });
+  data.cards = (data.cards || []).filter(function(c){ return c.forKey !== k; });
+  data.orders = (data.orders || []).filter(function(o){ return o.entryKey !== k; });
   loadAdmin();
 }
 el("addEntryBtn").addEventListener("click", addEntry);
@@ -2610,6 +2620,7 @@ function collectForm(){
   if(el("payOn") && el("payQr")){
     data.pay = Object.assign({}, data.pay || {}, {
       on: !!el("payOn").checked,
+      auto: el("payAuto") ? !!el("payAuto").checked : false,
       qrImgs: splitLines(keepOrVal("payQr", ((data.pay && data.pay.qrImgs) || []).join("\n"))),
       tip: (el("payTip") ? (el("payTip").value || "") : ((data.pay && data.pay.tip) || "")).trim()
     });
@@ -2775,7 +2786,26 @@ function exportBackup(){
     alert("已导出 " + nm + "\n（浏览器下载目录里找，建议存到 QQ 收藏或网盘）");
   }catch(e){ alert("导出失败：" + e.message); }
 }
+var CARDS_DIRTY = false;
 function saveData(){
+  if(sbReady() && !CARDS_DIRTY){
+    var c0 = sbCfg();
+    return fetch(c0.url + "/rest/v1/shop?id=eq.1&select=data", { headers: sbHeaders() })
+      .then(function(r){ return r.json(); })
+      .then(function(j){
+        var d0 = j && j[0] && j[0].data;
+        if(d0){
+          if(d0.cards) data.cards = d0.cards;
+          if(d0.sold) data.sold = d0.sold;
+          if(d0.orders) data.orders = d0.orders;
+        }
+        doSave();
+      })
+      .catch(function(){ doSave(); });
+  }
+  doSave();
+}
+function doSave(){
   collectForm();
   var raw = 0;
   try{ raw = JSON.stringify(data).length; }catch(e){}
@@ -2802,6 +2832,7 @@ function saveData(){
     if(sbReady()){
       el("sbStatus").textContent = "正在上传到云端…";
       sbPush(data).then(function(){
+        CARDS_DIRTY = false;
         el("sbStatus").textContent = "✅ 已上线（" + new Date().toLocaleTimeString() + "），所有人刷新就能看到";
         roleToast = el("roleToast");
         if(roleToast){
@@ -3328,6 +3359,17 @@ function shopSubmit(){
       else { if(msg) msg.textContent = "订单已提交，等待管理员确认"; }
       return;
     }
+    if(res.pending){
+      if(el("shopPrice")) el("shopPrice").style.display = "none";
+      if(el("shopQr")) el("shopQr").style.display = "none";
+      if(el("shopTip")) el("shopTip").style.display = "none";
+      if(el("shopForm")) el("shopForm").style.display = "none";
+      if(el("shopResult")) el("shopResult").style.display = "block";
+      if(el("shopResTitle")) el("shopResTitle").textContent = "✅ 订单已提交，等管理员确认收款";
+      if(el("shopResCode")) el("shopResCode").textContent = no;
+      if(el("shopResTip")) el("shopResTip").textContent = "确认后会自动出卡密。稍后用这个订单号 + QQ 号点「查我的订单」就能取回。";
+      return;
+    }
     if(el("shopPrice")) el("shopPrice").style.display = "none";
     if(el("shopQr")) el("shopQr").style.display = "none";
     if(el("shopTip")) el("shopTip").style.display = "none";
@@ -3375,6 +3417,11 @@ function shopQueryGo(){
       if(o.status === "cancel"){ if(msg) msg.textContent = "这笔订单已被作废，请联系管理员"; return; }
       if(el("qForm")) el("qForm").style.display = "none";
       if(el("qResult")) el("qResult").style.display = "block";
+      if(o.status === "pending"){
+        if(el("qCode")) el("qCode").textContent = no;
+        if(el("qTip")) el("qTip").textContent = "订单已提交，管理员确认收款后会自动出卡密，稍后再查一次。";
+        return;
+      }
       if(el("qCode")) el("qCode").textContent = o.pickCode || o.code || "";
       if(el("qTip")) el("qTip").textContent = o.pickCode
         ? "这是提卡码，到首页「已付款？输入提卡码领卡」里领卡。"
@@ -3450,6 +3497,15 @@ function issueOrder(m, no, acc, typ){
       if(sameDay >= 3) return Promise.reject(new Error("这个QQ号今天已经领了 3 张，明天再来或联系管理员"));
       if(o) return { existing: o };
       var oid = "O" + Date.now().toString(36).toUpperCase() + Math.floor(Math.random() * 900 + 100);
+      var AUTO = !!(d && d.pay && d.pay.auto);
+      if(!AUTO){
+        return cloudMutate(function(dd){
+          dd.orders = dd.orders || [];
+          if(dd.orders.some(function(x){ return x.orderNo === no && x.entryKey === m.key; })) return { err: "这个订单号已经提交过了" };
+          dd.orders.push({ id: oid, orderNo: no, entryKey: m.key, account: acc, cardType: typ || "", amount: typePrice(m, typ) || "", status: "pending", createdAt: Date.now() });
+          return { pending: true };
+        });
+      }
       return cloudMutate(function(dd){
         dd.orders = dd.orders || [];
         if(dd.orders.some(function(x){ return x.orderNo === no && x.entryKey === m.key; })) return { err: "这个订单号已经提交过了" };
@@ -3492,6 +3548,7 @@ function paySubmit(){
       }
       return;
     }
+    if(res.pending){ if(msg) msg.textContent = "✅ 订单已提交，管理员确认收款后自动发卡（可用订单号查回）"; return; }
     if(el("payPrice")) el("payPrice").style.display = "none";
     if(el("payQrBox")) el("payQrBox").style.display = "none";
     if(el("payTip")) el("payTip").style.display = "none";
@@ -3558,7 +3615,7 @@ function claimDo(){
   if(msg) msg.textContent = "正在领取…";
   cloudGetCards().then(function(list){
     list = list || [];
-    var mine = list.filter(function(x){ return x.forKey === m.key; });
+    var mine = list.filter(function(x){ return x.forKey === m.key && !x.sold; });
     if(cg.once && who){
       var got = mine.filter(function(x){ return x.claimer === who; })[0];
       if(got){ showClaimResult(got.code, got); return; }
@@ -4067,6 +4124,7 @@ function renderCardsOfEntry(k){
   return html;
 }
 function delSold(id){
+  CARDS_DIRTY = true;
   if(!confirm("删除这条已售记录？\n删除后该买家会失去这张卡的权限，这张卡会退回卡池，可以重新卖给别人。")) return;
   if(typeof cloudMutate !== "function"){ alert("需要联网才能操作"); return; }
   cloudMutate(function(dd){
@@ -4116,6 +4174,7 @@ function togglePaste(k){
   box.style.display = (box.style.display === "none") ? "block" : "none";
 }
 function pasteEntryCards(k){
+  CARDS_DIRTY = true;
   var m = data.menus.filter(function(x){ return x.key === k; })[0];
   var ta = el("ec-"+k); if(!m || !ta) return;
   var lines = ta.value.split(/\r?\n/); var added = 0, dup = 0;
@@ -4138,6 +4197,7 @@ function pasteEntryCards(k){
   alert("已加入 " + added + " 张" + (dup ? ("，跳过重复 " + dup + " 张") : "") + "\n（点底部「保存并上线」后别人才能用）");
 }
 function clearEntryCards(k){
+  CARDS_DIRTY = true;
   var mine = (data.cards || []).filter(function(c){ return c.forKey === k; });
   if(!mine.length){ alert("这个入口还没有卡密"); return; }
   if(!confirm("清空这个入口的 " + mine.length + " 张卡密？")) return;
@@ -4172,10 +4232,12 @@ function copyOneCard(code){
   yuxuanCopyText(code, "✅ 已复制卡密：" + code);
 }
 function toggleCardDisable(code){
+  CARDS_DIRTY = true;
   (data.cards||[]).forEach(function(c){ if(c.code === code) c.disabled = !c.disabled; });
   renderEntryCards(); renderCardList(); saveData();
 }
 function editCard(code){
+  CARDS_DIRTY = true;
   var c = (data.cards || []).filter(function(x){ return x.code === code; })[0]
        || (data.sold || []).filter(function(x){ return x.code === code; })[0];
   if(!c){ alert("找不到这张卡"); return; }
@@ -4191,6 +4253,7 @@ function editCard(code){
   alert("✅ " + c.code + " 已改：\n次数 " + (uu > 0 ? uu + " 次" : "不限") + " · 天数 " + (dd > 0 ? dd + " 天" : "永久") + "\n点「保存并上线」后前台生效。");
 }
 function delCard(code){
+  CARDS_DIRTY = true;
   if(!confirm("删除这个卡密？删除后无法恢复")) return;
   data.cards = (data.cards||[]).filter(function(c){ return c.code !== code; });
   renderEntryCards(); renderCardList(); saveData();
@@ -4203,6 +4266,7 @@ function copyUnusedCards(){
 }
 
 function importCards(){
+  CARDS_DIRTY = true;
   if(role !== "admin") return;
   var raw = (el("cardImport") || {}).value || "";
   var lines = raw.split(/\r?\n/).map(function(t){ return t.trim(); }).filter(function(t){ return t; });
