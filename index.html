@@ -439,6 +439,10 @@
   details.box.is-locked>summary::after{color:#c9cdd4;}
   .ec-gen{border:1px solid #d6e4ff;background:#f5f9ff;border-radius:12px;padding:12px;margin-top:10px;}
   .ec-types{display:flex;gap:6px;flex-wrap:wrap;}
+  .ck-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px;border:1px solid #eceef2;border-radius:12px;margin-bottom:8px;background:#fcfcfe;}
+  .ck-row input[type=text],.ck-row input:not([type]){flex:1 1 110px;min-width:0;height:32px;border:1px solid #eceef2;border-radius:8px;padding:0 8px;font-size:12.5px;background:#fff;}
+  .ck-row select{height:32px;border:1px solid #eceef2;border-radius:8px;font-size:12.5px;background:#fff;}
+  .ck-row .ck-price{width:64px;flex:0 0 64px;}
   .ec-sec-t{font-size:12px;font-weight:700;color:#1d2129;margin-bottom:6px;}
   .ec-badge{font-size:10.5px;padding:2px 6px;border-radius:6px;background:#f0f3fa;color:#5b6577;}
   .ec-cfg-row{display:flex;gap:6px;align-items:center;margin-bottom:8px;flex-wrap:wrap;}
@@ -1676,23 +1680,28 @@ function openPop(m){
     };
     btnBox.appendChild(nb);
   }
-  var ck = m.ck || {};
-  if(ck.on !== false && (ck.text || "").trim()){
+  var cbs = [];
+  if(m.ckBtns && m.ckBtns.length) cbs = m.ckBtns;
+  else if(m.ck && (m.ck.text || "").trim()) cbs = [m.ck];
+  cbs.forEach(function(ck){
+    if(ck.on === false) return;
+    if(!(ck.text || "").trim()) return;
     var ckb = document.createElement("button");
     ckb.className = "pop-nav-btn";
-    ckb.textContent = ck.text + (ck.price ? ("  ¥" + ck.price) : "");
+    var pr = (ck.price && String(ck.price).trim()) || ((m.prices || {})[ck.type || ""] || "");
+    ckb.textContent = ck.text + (pr ? ("  ¥" + pr) : "");
     ckb.style.background = ck.color || "#ff6b81";
     ckb.onclick = function(){
       closeImg();
       setTimeout(function(){
-        var firstType = "";
-        CARD_TYPES.forEach(function(t){ if(!firstType && stockOf(m.key, t.key)) firstType = t.key; });
+        var tp = ck.type || "";
+        if(!tp){ CARD_TYPES.forEach(function(t){ if(!tp && stockOf(m.key, t.key)) tp = t.key; }); }
         openShop(m.key);
-        if(firstType){ setTimeout(function(){ shopBuy(m.key, firstType); }, 160); }
+        if(tp){ setTimeout(function(){ shopBuy(m.key, tp); }, 160); }
       }, 120);
     };
     btnBox.appendChild(ckb);
-  }
+  });
   (m.buttons || []).forEach(function(b){
     var bn = document.createElement("button");
     bn.className = "pop-nav-btn";
@@ -1813,14 +1822,10 @@ function renderAdminCards(){
           '</div>'+
         '</div>'+
         '<div class="sys-btn-sec" style="margin-top:12px;">'+
-          '<div class="sys-btn-title">🔑 卡密按钮 · 负责对接卡密</div>'+
-          '<div class="sub-sec-hint">用户点这个按钮会弹出输卡密窗口，输入本入口的卡密即可解锁；价格填了就显示在按钮上。</div>'+
-          '<label style="display:flex;align-items:center;gap:8px;font-size:13px;margin:6px 0 10px;"><input type="checkbox" id="ckOn-'+k+'"> 显示这个卡密按钮</label>'+
-          '<label>按钮文字</label><input id="ckText-'+k+'" placeholder="🔑 输入卡密">'+
-          '<div class="bc-two">'+
-            '<div><label>价格（可留空，如 9.9）</label><input id="ckPrice-'+k+'" placeholder="9.9"></div>'+
-            '<div><label>按钮颜色</label><input type="color" id="ckColor-'+k+'" style="height:40px;padding:4px;" value="#ff6b81"></div>'+
-          '</div>'+
+          '<div class="sys-btn-title">🔑 卡密按钮 · 对接卡密（天卡 / 月卡 / 年卡…）</div>'+
+          '<div class="sub-sec-hint">每个按钮对应一种卡密类型，客户点哪个就买/输哪种卡。价格留空则用「分类型价格」里设的价。</div>'+
+          '<div id="ckBox-'+k+'"></div>'+
+          '<button type="button" class="upload-btn" style="margin-top:8px;justify-content:center;" onclick="addCk(\''+k+'\')">＋ 添加卡密按钮</button>'+
         '</div>'+
       '</div>'+
 
@@ -1847,6 +1852,10 @@ function renderAdminCards(){
         if(pane) pane.classList.add("on");
       };
     });
+    (function(){
+      var ta = el("ec-" + k);
+      if(ta && !ta.__dr){ ta.__dr = true; ta.addEventListener("input", function(){ CARD_DRAFT[k + ":" + entryTypeOf(k)] = ta.value; }); }
+    })();
     bindGalleryUpload("file-"+k, "txt-"+k);
     bindIconUpload("fileIcon-"+k, "icon-"+k);
     bindGalleryUpload("nbFile-"+k, "nbPopImgs-"+k);
@@ -2054,6 +2063,7 @@ function loadAdmin(){
     if(el("cbPopColor-"+k)) el("cbPopColor-"+k).value = sc.popColor || "#1d2129";
     if(el("cbPopSize-"+k)) el("cbPopSize-"+k).value = sc.popSize || "14";
     renderBtnRows(k);
+    renderCkBtns(k);
   });
 }
 
@@ -3717,7 +3727,16 @@ function typeOf(key){
   return CARD_TYPES.filter(function(t){ return t.key === key; })[0] || CARD_TYPES[2];
 }
 var entryType = {};
+var CARD_DRAFT = {};
 function entryTypeOf(k){ return entryType[k] || "month"; }
+function saveDraft(k, ty){
+  var ta = el("ec-" + k); if(!ta) return;
+  CARD_DRAFT[k + ":" + ty] = ta.value;
+}
+function loadDraft(k, ty){
+  var ta = el("ec-" + k); if(!ta) return;
+  ta.value = CARD_DRAFT[k + ":" + ty] || "";
+}
 function entryPriceRow(k){
   var m = data.menus.filter(function(x){ return x.key === k; })[0] || {};
   var pr = m.prices || {};
@@ -3764,15 +3783,16 @@ function renderEntryTypes(k){
     b.className = "ec-type" + (entryTypeOf(k) === t.key ? " on" : "");
     b.textContent = t.name;
     b.onclick = function(){
+      var oldTy = entryTypeOf(k);
+      saveDraft(k, oldTy);
       entryType[k] = t.key;
       var mm = data.menus.filter(function(x){ return x.key === k; })[0];
       if(mm) mm.entryType = t.key;
-      var ta = el("ec-" + k);
-      var had = ta && (ta.value || "").trim();
-      if(ta) ta.value = "";
       renderEntryTypes(k);
+      loadDraft(k, t.key);
       saveData();
-      if(had){ alert("已切成「" + t.name + "」，上面的卡密框已清空 → 重新粘贴要存的卡密，再点「✅ 保存卡密」"); }
+      var ta2 = el("ec-" + k);
+      if(ta2 && !(ta2.value || "").trim()){ ta2.placeholder = "这是「" + t.name + "」的卡密框，一行一张"; }
     };
     box.appendChild(b);
   });
@@ -3796,6 +3816,60 @@ function setCardBtnText(k, i, v){
 function setCardBtnType(k, i, v){
   var m = data.menus.filter(function(x){ return x.key === k; })[0]; if(!m || !m.cardBtns[i]) return;
   m.cardBtns[i].type = v; saveData();
+}
+function ensureCk(m){
+  if(!m.ckBtns || !m.ckBtns.length){
+    m.ckBtns = [{
+      on: (m.ck && m.ck.on !== false),
+      text: (m.ck && m.ck.text) || "🔑 卡密",
+      type: "",
+      price: (m.ck && m.ck.price) || "",
+      color: (m.ck && m.ck.color) || "#ff6b81"
+    }];
+  }
+  return m.ckBtns;
+}
+function renderCkBtns(k){
+  var box = el("ckBox-" + k); if(!box) return;
+  var m = data.menus.filter(function(x){ return x.key === k; })[0]; if(!m) return;
+  var bs = ensureCk(m);
+  var html = "";
+  bs.forEach(function(b, i){
+    var opts = '<option value="">不限类型</option>' + CARD_TYPES.map(function(t){
+      return '<option value="' + t.key + '"' + (b.type === t.key ? " selected" : "") + '>' + t.name + '</option>';
+    }).join("");
+    html += '<div class="ck-row">'
+      + '<label style="display:flex;align-items:center;gap:5px;font-size:12px;">'
+      + '<input type="checkbox" ' + (b.on !== false ? "checked" : "") + ' onchange="setCk(' + i + ',\'on\',this.checked,\'' + k + '\')">显示</label>'
+      + '<input value="' + (b.text || "").replace(/"/g, "&quot;") + '" placeholder="按钮文字" oninput="setCk(' + i + ',\'text\',this.value,\'' + k + '\')">'
+      + '<select onchange="setCk(' + i + ',\'type\',this.value,\'' + k + '\')">' + opts + '</select>'
+      + '<input class="ck-price" value="' + (b.price || "") + '" placeholder="价格" inputmode="decimal" oninput="setCk(' + i + ',\'price\',this.value,\'' + k + '\')">'
+      + '<button type="button" class="ec-mini ec-del" onclick="delCk(' + i + ',\'' + k + '\')">删</button>'
+      + '</div>';
+  });
+  if(!bs.length) html = '<div class="ec-empty">还没有卡密按钮</div>';
+  box.innerHTML = html;
+}
+function setCk(i, field, val, k){
+  var m = data.menus.filter(function(x){ return x.key === k; })[0]; if(!m) return;
+  ensureCk(m);
+  if(!m.ckBtns[i]) return;
+  m.ckBtns[i][field] = val;
+}
+function addCk(k){
+  var m = data.menus.filter(function(x){ return x.key === k; })[0]; if(!m) return;
+  ensureCk(m);
+  if(m.ckBtns.length >= 6){ alert("最多 6 个卡密按钮"); return; }
+  var used = m.ckBtns.map(function(b){ return b.type; });
+  var free = CARD_TYPES.filter(function(t){ return used.indexOf(t.key) < 0; })[0];
+  m.ckBtns.push({ on: true, text: "🔑 " + (free ? free.name : "卡密"), type: (free ? free.key : ""), price: "", color: "#ff6b81" });
+  renderCkBtns(k); saveData();
+}
+function delCk(i, k){
+  var m = data.menus.filter(function(x){ return x.key === k; })[0]; if(!m) return;
+  ensureCk(m);
+  m.ckBtns.splice(i, 1);
+  renderCkBtns(k); saveData();
 }
 function renderBtnCfg(m){
   var bs = m.cardBtns || [];
@@ -3985,6 +4059,7 @@ function pasteEntryCards(k){
     added++;
   });
   ta.value = "";
+  CARD_DRAFT[k + ":" + (m.entryType || entryTypeOf(k))] = "";
   renderEntryCards(); renderCardList(); saveData();
   alert("已加入 " + added + " 张" + (dup ? ("，跳过重复 " + dup + " 张") : "") + "\n（点底部「保存并上线」后别人才能用）");
 }
