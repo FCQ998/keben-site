@@ -392,6 +392,19 @@
   details.box>.body{padding:16px 18px 18px;}
   .pwd-bar{background:linear-gradient(135deg,#fff4e6,#ffe9d6);border:1px solid #ffd8a8;border-radius:14px;padding:12px 14px;font-size:13px;line-height:1.9;color:#8a4b00;margin-bottom:12px;}
   .pwd-bar b{color:#d4380d;}
+  .qql-head{background:linear-gradient(135deg,#8b5cf6,#3b82f6);color:#fff;font-size:19px;font-weight:800;text-align:center;padding:18px 14px;border-radius:18px 18px 0 0;letter-spacing:1px;}
+  .qql-body{padding:16px 16px 20px;background:#f7f5ff;}
+  .qql-label{font-size:15px;font-weight:800;color:#5b46d6;margin:12px 0 6px;}
+  .qql-in{display:flex;align-items:center;gap:8px;background:#fff;border-radius:14px;padding:2px 12px;box-shadow:0 6px 16px rgba(120,90,220,.10);}
+  .qql-in .emo{font-size:17px;}
+  .qql-in input{flex:1;border:0;outline:0;height:44px;font-size:15px;background:transparent;}
+  .qql-btn{width:100%;height:52px;margin-top:18px;border:0;border-radius:16px;background:linear-gradient(135deg,#7c3aed,#4f46e5);color:#fff;font-size:18px;font-weight:800;letter-spacing:2px;box-shadow:0 12px 26px rgba(99,60,220,.35);}
+  .qql-btn:active{transform:scale(.97);}
+  .qql-res{margin-top:14px;background:#fff;border-radius:16px;padding:14px;box-shadow:0 8px 22px rgba(120,90,220,.12);display:none;}
+  .qql-icons{font-size:22px;letter-spacing:2px;text-align:center;margin-bottom:8px;}
+  .qql-row{display:flex;justify-content:space-between;font-size:13.5px;padding:7px 2px;border-bottom:1px dashed #eee;}
+  .qql-row:last-child{border-bottom:0;}
+  .qql-row b{color:#5b46d6;}
   .role-toast{position:fixed;left:18px;right:18px;top:76px;z-index:9999;background:#1d2129ee;color:#fff;border-radius:16px;padding:14px 16px;font-size:14px;line-height:1.8;box-shadow:0 10px 30px rgba(0,0,0,.25);opacity:0;transform:translateY(-14px);transition:.28s;pointer-events:none;backdrop-filter:blur(6px);}
   .role-toast.show{opacity:1;transform:translateY(0);}
   .role-toast .t1{font-size:16px;font-weight:700;margin-bottom:4px;}
@@ -1320,6 +1333,25 @@
         </div>
       </div>
       <button class="close-btn" onclick="closeClaim()">关闭</button>
+    </div>
+  </div>
+
+  <div class="mask" id="qqLevelMask">
+    <div class="dialog" style="padding:0;overflow:hidden;max-height:88vh;">
+      <div class="qql-head">QQ等级升级计算器</div>
+      <div class="qql-body" style="overflow-y:auto;max-height:74vh;">
+        <div class="qql-label">当前等级</div>
+        <div class="qql-in"><span class="emo">👑</span><input id="qqlCur" type="number" inputmode="numeric" placeholder="请输入当前等级"></div>
+        <div class="qql-label">目标等级</div>
+        <div class="qql-in"><span class="emo">😎</span><input id="qqlGoal" type="number" inputmode="numeric" placeholder="请输入目标等级"></div>
+        <div class="qql-label">升下一级还差的活跃天数</div>
+        <div class="qql-in"><span class="emo">💫</span><input id="qqlRem" type="number" inputmode="decimal" placeholder="不知道可留空"></div>
+        <div style="font-size:12.5px;color:#7a6fae;margin:8px 2px 6px;">点击查询升下一级还差的活跃天数与每日加速</div>
+        <div class="qql-in"><span class="emo">🌙</span><input id="qqlAcc" type="number" inputmode="decimal" placeholder="每日加速（如 1 表示每天多 +1 天）"></div>
+        <button class="qql-btn" onclick="qqCalc()">计 算</button>
+        <div class="qql-res" id="qqlRes"></div>
+      </div>
+      <button class="close-btn" style="margin:0;border-radius:0;height:48px;" onclick="closeQqLevel()">关闭</button>
     </div>
   </div>
 
@@ -4261,7 +4293,8 @@ var HUB_DEF = [
   {key:"snake",   name:"贪吃蛇",  ic:"🐍", act:"snake"},
   {key:"mahjong", name:"麻将",    ic:"🀄", act:"mahjong"},
   {key:"qqhome",  name:"QQ主页",  ic:"🐧", act:"qqhome"},
-  {key:"qqmusic", name:"QQ音乐",  ic:"🎵", act:"qqmusic"}
+  {key:"qqmusic", name:"QQ音乐",  ic:"🎵", act:"qqmusic"},
+  {key:"qqlevel", name:"QQ等级",  ic:"👑", act:"qqlevel"}
 ];
 function ensureHub(){
   if(!data.hub || !data.hub.length){
@@ -4270,7 +4303,7 @@ function ensureHub(){
   data.hub = data.hub.filter(function(h){ return h.key !== "engines"; });
   var KACT = {rank:"rank",chat:"chat",gomoku:"gomoku",chess:"chess",dy:"dy",
               landlord:"landlord",snake:"snake",mahjong:"mahjong",
-              qqhome:"qqhome",qqmusic:"qqmusic",engines:"engines"};
+              qqhome:"qqhome",qqmusic:"qqmusic",qqlevel:"qqlevel",engines:"engines"};
   data.hub.forEach(function(h){
     var want = KACT[h.key];
     if(want && !h.url && h.act !== want){ h.act = want; }
@@ -4289,6 +4322,9 @@ function ensureHub(){
   }
   if(!data.hub.some(function(h){ return h.key === "qqmusic"; })){
     data.hub.push({key:"qqmusic", name:"QQ音乐", ic:"🎵", act:"qqmusic", on:true, url:""});
+  }
+  if(!data.hub.some(function(h){ return h.key === "qqlevel"; })){
+    data.hub.push({key:"qqlevel", name:"QQ等级", ic:"👑", act:"qqlevel", on:true, url:""});
   }
   return data.hub;
 }
@@ -4353,8 +4389,70 @@ function hubGo(act, url){
   else if(act === "mahjong"){ showPane("paneMahjong"); mjRestart(); }
   else if(act === "qqhome"){ qqHomeOpen(); }
   else if(act === "qqmusic"){ musicOpen(); }
+  else if(act === "qqlevel"){ qqLevelOpen(); }
   else if(act === "engines") openEngines();
   else if(act === "link" && url){ window.open(url, "_blank"); }
+}
+function qqLevelOpen(){
+  var m = el("qqLevelMask"); if(!m) return;
+  el("qqlRes").style.display = "none";
+  m.classList.add("show");
+}
+function closeQqLevel(){
+  var m = el("qqLevelMask"); if(m) m.classList.remove("show");
+}
+function qqDaysOf(l){ return l * (l + 4); }
+function qqIconStr(l){
+  var crown = Math.floor(l / 64), sun = Math.floor((l % 64) / 16), moon = Math.floor((l % 16) / 4), star = l % 4;
+  var out = "";
+  for(var i=0;i<crown;i++) out += "👑";
+  for(var i=0;i<sun;i++) out += "☀️";
+  for(var i=0;i<moon;i++) out += "🌙";
+  for(var i=0;i<star;i++) out += "⭐";
+  return out || "⭐";
+}
+function qqParseNum(id){
+  var v = (el(id) ? el(id).value : "") || "";
+  v = String(v).replace(/[^0-9.]/g, "");
+  if(v === "") return null;
+  var n = parseFloat(v);
+  return isNaN(n) ? null : n;
+}
+function qqCalc(){
+  var l1 = qqParseNum("qqlCur"), l2 = qqParseNum("qqlGoal");
+  var rem = qqParseNum("qqlRem"), acc = qqParseNum("qqlAcc");
+  var box = el("qqlRes");
+  if(l1 === null || l2 === null){ alert("请先填当前等级和目标等级"); return; }
+  l1 = Math.floor(l1); l2 = Math.floor(l2);
+  if(l1 < 1 || l1 > 144){ alert("当前等级请填 1–144 之间的数字"); return; }
+  if(l2 < 1 || l2 > 144){ alert("目标等级请填 1–144 之间的数字"); return; }
+  if(l2 <= l1){ alert("目标等级要大于当前等级"); return; }
+  if(acc === null) acc = 0;
+  if(acc < 0) acc = 0;
+  var daily = 1 + acc;
+  var curTotal;
+  var needNext = qqDaysOf(l1 + 1) - qqDaysOf(l1);
+  if(rem !== null && rem >= 0 && rem <= needNext){
+    curTotal = qqDaysOf(l1 + 1) - rem;
+  } else {
+    if(rem !== null && rem > needNext){
+      setTimeout(function(){ alert("「还差 " + rem + " 天」超过了升下一级的跨度（本级只需 " + needNext + " 天），已按刚进入 " + l1 + " 级计算"); }, 60);
+    }
+    curTotal = qqDaysOf(l1);
+  }
+  var need = qqDaysOf(l2) - curTotal;
+  if(need <= 0){ need = 0; }
+  var days = Math.ceil(need / daily);
+  box.style.display = "block";
+  var rowsHtml = ""
+    + '<div class="qql-icons">' + qqIconStr(l2) + '</div>'
+    + '<div class="qql-row"><span>目标等级</span><b>' + l2 + ' 级</b></div>'
+    + '<div class="qql-row"><span>该等级累计活跃天数</span><b>' + qqDaysOf(l2) + ' 天</b></div>'
+    + '<div class="qql-row"><span>你当前已累计</span><b>' + Math.round(curTotal) + ' 天</b></div>'
+    + '<div class="qql-row"><span>升到目标还需活跃</span><b>' + Math.round(need) + ' 天</b></div>'
+    + '<div class="qql-row"><span>每日成长速度</span><b>' + (daily === 1 ? "1 天（无加速）" : daily.toFixed(2) + " 天/天") + '</b></div>'
+    + '<div class="qql-row"><span>预计自然日</span><b style="font-size:15px;">约 ' + days + ' 天</b></div>';
+  box.innerHTML = rowsHtml;
 }
 function showPane(id){
   ["paneChat","paneGomoku","paneChess","paneDouyin","paneMusic","paneLandlord","paneSnake","paneMahjong"].forEach(function(p){
