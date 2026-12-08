@@ -595,6 +595,38 @@
   #viewAdmin .tip{color:#9c9080;}
   #viewAdmin .e-tab{border-radius:999px;}
   #viewAdmin .e-tab.on{background:linear-gradient(135deg,#b08a3f,#8a6516);border-color:#8a6516;}
+  /* ===== 磨砂轻奢（前台） ===== */
+  .phone{background:linear-gradient(165deg,#eff3ff 0%,#e6ecfd 40%,#f4ecff 100%);}
+  .view:not(.admin) .pg-card,.menu,.dialog,.me-hero{
+    background:rgba(255,255,255,.74)!important;
+    -webkit-backdrop-filter:blur(18px) saturate(170%);
+    backdrop-filter:blur(18px) saturate(170%);
+    border:1px solid rgba(255,255,255,.8);
+    box-shadow:0 12px 32px rgba(92,106,180,.14);
+  }
+  .view:not(.admin) .pg-card,.me-hero{border-radius:22px!important;}
+  .view:not(.admin) .pg-card h3{color:#2f3550;}
+  /* 托管卡片 */
+  .host-card{background:linear-gradient(160deg,rgba(255,255,255,.9),rgba(244,246,255,.85));border-radius:18px;padding:14px 14px 12px;border:1px solid #e7ebfb;}
+  .host-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;font-size:13px;border-bottom:1px dashed #e9ecf7;}
+  .host-row span{color:#8b93a7;flex-shrink:0;}
+  .host-row b{color:#2b3040;font-weight:600;text-align:right;}
+  .host-state{margin-top:12px;text-align:center;padding:9px;border-radius:13px;font-size:13.5px;font-weight:700;}
+  .host-state.ok{background:#e6f7ef;color:#00875a;}
+  .host-state.warn{background:#fff4e5;color:#c76a00;}
+  .host-state.bad{background:#ffe8ec;color:#c2185b;}
+  /* 后台台账 */
+  .host-led{background:#fff;border-radius:14px;padding:10px 12px;margin-bottom:8px;border:1px solid #eef0f7;box-shadow:0 4px 12px rgba(90,105,180,.06);}
+  .host-led.warn{border-color:#ffd8a8;background:#fffaf2;}
+  .host-led.bad{border-color:#ffc7d4;background:#fff7f9;}
+  .hl-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;}
+  .hl-top b{font-size:14px;color:#2b3040;}
+  .hl-badge{font-size:11.5px;padding:2px 9px;border-radius:999px;font-weight:600;}
+  .hl-badge.ok{background:#e6f7ef;color:#00875a;}
+  .hl-badge.warn{background:#fff4e5;color:#c76a00;}
+  .hl-badge.bad{background:#ffe8ec;color:#c2185b;}
+  .hl-meta{font-size:12px;color:#7b8398;line-height:1.7;}
+  .hl-btns{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;}
   .save-btn:active{transform:scale(.94);}
   .pop-nav-btn,.pop-link-btn{border-radius:16px;box-shadow:0 10px 20px rgba(122,92,255,.22), inset 0 1px 0 rgba(255,255,255,.22);}
   .pop-nav-btn:active,.pop-link-btn:active{transform:scale(.92);}
@@ -611,63 +643,63 @@
 
   /* ===== 奶油金 主题（参照卡密兑换页） ===== */
   :root{
-    --bg:#f7f2e7; --card:#ffffff; --line:#ece3d2; --text:#3a2f1d; --muted:#8d8271;
-    --accent:#8a6a1f; --accent-2:#a9843a;
+    --bg:#eef1fc; --card:#ffffff; --line:#e6eafb; --text:#2f3550; --muted:#7b839c;
+    --accent:#5b5be0; --accent-2:#6b7cff;
   }
-  body{background:#f2ece0;color:var(--text);}
-  .phone{background:var(--bg);border-color:#e9dfcd;box-shadow:0 24px 60px rgba(80,60,20,.16);}
-  .topbar .switch{color:#8a6a1f;border-color:#d9c79c;background:#fffdf7;}
-  .sound-btn{background:#fffdf7;color:#8a6a1f;box-shadow:0 6px 14px rgba(120,95,40,.14);}
-  .banner{background:linear-gradient(145deg,#efe7d4,#e2d7bf);}
-  .banner .ph{color:#a99b7d;}
+  body{background:#f0f2ff;color:var(--text);}
+  .phone{background:var(--bg);border-color:#dfe4fb;box-shadow:0 24px 60px rgba(80,60,20,.16);}
+  .topbar .switch{color:#5b5be0;border-color:#cfd6f5;background:#ffffff;}
+  .sound-btn{background:#ffffff;color:#5b5be0;box-shadow:0 6px 14px rgba(120,95,40,.14);}
+  .banner{background:linear-gradient(145deg,#e9ecff,#dfe3fb);}
+  .banner .ph{color:#a0a6c0;}
 
   .quick-btn{color:#fff;}
-  .q1{background:linear-gradient(145deg,#a9843a,#8a6516);box-shadow:0 8px 18px rgba(140,105,30,.28);}
-  .q2{background:linear-gradient(145deg,#b89448,#96701f);box-shadow:0 8px 18px rgba(150,112,31,.26);}
-  .q3{background:linear-gradient(145deg,#c7a45c,#a37c2c);box-shadow:0 8px 18px rgba(160,124,44,.26);}
+  .q1{background:linear-gradient(145deg,#6b7cff,#4f5bd5);box-shadow:0 8px 18px rgba(140,105,30,.28);}
+  .q2{background:linear-gradient(145deg,#7d8bff,#5f5fe8);box-shadow:0 8px 18px rgba(150,112,31,.26);}
+  .q3{background:linear-gradient(145deg,#8098ff,#5f70f0);box-shadow:0 8px 18px rgba(160,124,44,.26);}
 
-  .qq-bar{background:rgba(160,124,44,.10);}
-  .qq-scroll{color:#8a6a1f;}
+  .qq-bar{background:rgba(107,124,255,.10);}
+  .qq-scroll{color:#5b5be0;}
 
   /* 入口：3 列 × 2 排 */
   .menu{flex:0 0 auto;margin:0 16px 6px;padding:2px 2px;background:transparent;border-radius:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;overflow:visible;}
   .menu::-webkit-scrollbar{display:block;}
-  .menu .item{flex-direction:column;justify-content:center;gap:8px;width:auto;padding:14px 6px 11px;border-radius:18px;background:var(--card);border:1px solid #f0e7d6;box-shadow:0 8px 18px rgba(120,95,40,.10);}
+  .menu .item{flex-direction:column;justify-content:center;gap:8px;width:auto;padding:14px 6px 11px;border-radius:18px;background:var(--card);border:1px solid #e8ebf9;box-shadow:0 8px 18px rgba(120,95,40,.10);}
   .menu .avatar{width:58px;height:58px;font-size:26px;box-shadow:0 8px 18px rgba(120,95,40,.18), inset 0 -3px 8px rgba(0,0,0,.06);}
-  .menu .item span{flex:none;text-align:center;font-size:14px;font-weight:600;color:#3a2f1d;}
+  .menu .item span{flex:none;text-align:center;font-size:14px;font-weight:600;color:#2f3550;}
   .menu .item::after{content:none;}
 
   /* 个人页 + 分页统一金色 */
-  .pg-title{color:#3a2f1d;}
-  .pg-sub{color:#8d8271;}
-  .pg-card{background:var(--card);border:1px solid #f0e7d6;box-shadow:0 10px 22px rgba(120,95,40,.08);}
-  .pg-card h3{color:#3a2f1d;}
-  .pg-btn{background:linear-gradient(145deg,#a9843a,#8a6516);box-shadow:0 8px 18px rgba(140,105,30,.26);}
-  .pg-btn.orange{background:linear-gradient(145deg,#c7a45c,#a37c2c);box-shadow:0 8px 18px rgba(160,124,44,.24);}
-  .pg-btn.blue{background:linear-gradient(145deg,#b89448,#96701f);box-shadow:0 8px 18px rgba(150,112,31,.24);}
-  .pg-btn.gray{background:#faf6ec;color:#8a6a1f;border:1px solid #e9dfc8;box-shadow:none;}
-  .pg-mini{border-color:#d9c79c;color:#8a6a1f;background:#fffdf7;}
-  .pg-row{border-bottom-color:#f2ebdc;color:#3a2f1d;}
-  .bottom-nav{background:rgba(255,253,247,.95);border-top-color:#ece3d2;box-shadow:0 -6px 18px rgba(120,95,40,.08);}
-  .nav-item{color:#a2947c;}
-  .nav-item.on{color:#8a6a1f;background:rgba(169,132,58,.12);}
+  .pg-title{color:#2f3550;}
+  .pg-sub{color:#7b839c;}
+  .pg-card{background:var(--card);border:1px solid #e8ebf9;box-shadow:0 10px 22px rgba(120,95,40,.08);}
+  .pg-card h3{color:#2f3550;}
+  .pg-btn{background:linear-gradient(145deg,#6b7cff,#4f5bd5);box-shadow:0 8px 18px rgba(140,105,30,.26);}
+  .pg-btn.orange{background:linear-gradient(145deg,#8fa8ff,#6b7cff);box-shadow:0 8px 18px rgba(160,124,44,.24);}
+  .pg-btn.blue{background:linear-gradient(145deg,#7d8bff,#5f5fe8);box-shadow:0 8px 18px rgba(150,112,31,.24);}
+  .pg-btn.gray{background:#f3f5ff;color:#5b5be0;border:1px solid #e9dfc8;box-shadow:none;}
+  .pg-mini{border-color:#cfd6f5;color:#5b5be0;background:#ffffff;}
+  .pg-row{border-bottom-color:#eaeefb;color:#2f3550;}
+  .bottom-nav{background:rgba(255,253,247,.95);border-top-color:#e6eafb;box-shadow:0 -6px 18px rgba(120,95,40,.08);}
+  .nav-item{color:#8b93b2;}
+  .nav-item.on{color:#5b5be0;background:rgba(169,132,58,.12);}
 
-  .me-hero{background:linear-gradient(135deg,#c9a961 0%,#b08a34 50%,#8a6516 100%);box-shadow:0 12px 26px rgba(140,105,30,.30);}
+  .me-hero{background:linear-gradient(135deg,#5b7dff 0%,#7a6bff 50%,#4f5bd5 100%);box-shadow:0 12px 26px rgba(140,105,30,.30);}
   .me-tag{background:rgba(255,255,255,.26);}
-  .me-tag.vip{background:#fffdf7;color:#8a6a1f;}
+  .me-tag.vip{background:#ffffff;color:#5b5be0;}
   .me-go{border-color:rgba(255,255,255,.55);}
-  .me-tile{background:#faf6ec;border:1px solid #f1e8d6;}
-  .me-tile .ic{background:#fffdf7;box-shadow:0 4px 10px rgba(120,95,40,.10);}
-  .me-tile .tx{color:#5a4a2c;}
-  .me-row{border-bottom-color:#f2ebdc;color:#3a2f1d;}
-  .me-row .ic{background:#faf3e4;}
-  .me-row .st{color:#8d8271;}
+  .me-tile{background:#f3f5ff;border:1px solid #e6eafb;}
+  .me-tile .ic{background:#ffffff;box-shadow:0 4px 10px rgba(120,95,40,.10);}
+  .me-tile .tx{color:#3b4167;}
+  .me-row{border-bottom-color:#eaeefb;color:#2f3550;}
+  .me-row .ic{background:#eef1ff;}
+  .me-row .st{color:#7b839c;}
 
   /* 弹窗 & 后台也同步成暖色 */
-  .dialog{background:#fffdf7;box-shadow:0 30px 70px rgba(70,55,20,.26);}
-  .dialog .desc-text{color:#3a2f1d;}
-  .dialog .note-text{color:#8d8271;}
-  .dialog .close-btn{background:#8a6a1f;}
+  .dialog{background:#ffffff;box-shadow:0 30px 70px rgba(70,55,20,.26);}
+  .dialog .desc-text{color:#2f3550;}
+  .dialog .note-text{color:#7b839c;}
+  .dialog .close-btn{background:#5b5be0;}
 
 </style>
 </head>
@@ -1002,6 +1034,9 @@
 
     <div class="pg-card">
       <h3>🔔 消息与公告</h3>
+      <div class="me-row" onclick="openHosting()">
+        <span class="ic">🛡️</span><span class="tx">我的托管</span><span class="st">查到期 / 剩余天数<i class="arrow">›</i></span>
+      </div>
       <div class="me-row" onclick="openNotice()">
         <span class="ic">📄</span><span class="tx">购买与售后公告</span><span class="st">查看<i class="arrow">›</i></span>
       </div>
@@ -1136,6 +1171,25 @@
             </div>
             <div id="orderBox"></div>
           </div>
+        </div>
+      </div>
+    </details>
+
+    <!-- 托管台账 -->
+    <details class="box admin-only" id="hostBox" open>
+      <summary>🛡️ 托管台账</summary>
+      <div class="body">
+        <div class="sub-sec">
+          <div class="sub-sec-title">全部托管记录</div>
+          <div class="sub-sec-hint">客户拿卡密 + QQ 激活后，这里会自动出现记录；到期前 3 天标橙，过期标红。可续费、改到期、解绑作废。</div>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0 12px;">
+            <button type="button" class="ec-mini" style="padding:8px 2px;font-size:12px;" onclick="hostFilter='all';renderHostLedger()">全部</button>
+            <button type="button" class="ec-mini" style="padding:8px 2px;font-size:12px;" onclick="hostFilter='soon';renderHostLedger()">⏰ 快到期</button>
+            <button type="button" class="ec-mini" style="padding:8px 2px;font-size:12px;" onclick="hostFilter='exp';renderHostLedger()">❌ 已到期</button>
+            <button type="button" class="ec-mini" style="padding:8px 2px;font-size:12px;" onclick="loadHostLedger()">🔄 刷新</button>
+          </div>
+          <div id="hostStat" style="font-size:12.5px;color:#8a7d63;margin-bottom:8px;"></div>
+          <div id="hostList"></div>
         </div>
       </div>
     </details>
@@ -1325,6 +1379,23 @@
     <button class="nav-item" data-tab="card" onclick="setTab('card')"><span class="ni-ic">🧩</span><span class="ni-tx">多功能</span></button>
     <button class="nav-item" data-tab="me" onclick="setTab('me')"><span class="ni-ic">👤</span><span class="ni-tx">个人</span></button>
   </nav>
+
+  <!-- 我的托管弹窗 -->
+  <div class="mask" id="hostMask">
+    <div class="dialog">
+      <h3>🛡️ 我的托管</h3>
+      <div class="dialog-body">
+        <div id="hostForm">
+          <label style="display:block;font-size:12px;color:#86909c;margin:2px 0 6px;">输入你的卡密（或直接填 QQ 号）</label>
+          <input id="hostKey" style="width:100%;height:44px;border:1px solid #e5e8f0;border-radius:12px;padding:0 12px;font-size:14px;box-sizing:border-box;background:#fff;" placeholder="卡密 / QQ号" autocomplete="off">
+          <div id="hostMsg" style="font-size:12.5px;color:#f53f3f;margin-top:8px;min-height:16px;"></div>
+          <button type="button" class="close-btn" style="margin-top:6px;background:linear-gradient(135deg,#6b7cff,#8b6bff);" onclick="hostQuery()">查询托管状态</button>
+        </div>
+        <div id="hostResult" style="display:none;"></div>
+      </div>
+      <button class="close-btn" style="background:#f2f4f8;color:#4e5969;" onclick="closeHosting()">关闭</button>
+    </div>
+  </div>
 
   <!-- 注意事项弹窗 -->
   <!-- 购买卡密弹窗 -->
@@ -2606,6 +2677,170 @@ function delPayQr(i){
   el("payQr").value = lines.join("\n");
   renderPayPrev();
 }
+/* ===== 我的托管（客户查询） ===== */
+function openHosting(){
+  if(el("hostForm")){ el("hostForm").style.display = "block"; }
+  if(el("hostResult")){ el("hostResult").style.display = "none"; el("hostResult").innerHTML = ""; }
+  if(el("hostKey")) el("hostKey").value = "";
+  if(el("hostMsg")) el("hostMsg").textContent = "";
+  var mk = el("hostMask"); if(mk) mk.classList.add("show");
+  setTimeout(function(){ if(el("hostKey")) el("hostKey").focus(); }, 200);
+}
+function closeHosting(){ var mk = el("hostMask"); if(mk) mk.classList.remove("show"); }
+function hostExpOf(rec){
+  var days = Number(rec.days || 0);
+  var base = Number(rec.soldAt || rec.created || Date.now());
+  if(Number(rec.expireAt || 0) > 0) return { exp: Number(rec.expireAt), forever:false };
+  if(days <= 0) return { exp: 0, forever:true };
+  return { exp: base + days * 86400000, forever:false };
+}
+function hostFmt(ts){
+  var d = new Date(ts);
+  function p(n){ return (n < 10 ? "0" : "") + n; }
+  return d.getFullYear() + "-" + p(d.getMonth()+1) + "-" + p(d.getDate()) + " " + p(d.getHours()) + ":" + p(d.getMinutes());
+}
+function hostStateOf(rec){
+  var e = hostExpOf(rec);
+  if(e.forever) return { txt:"永久有效", cls:"ok", left:"永久" };
+  var left = Math.ceil((e.exp - Date.now()) / 86400000);
+  if(left <= 0) return { txt:"已到期", cls:"bad", left:"0 天" };
+  if(left <= 3) return { txt:"即将到期", cls:"warn", left:left + " 天" };
+  return { txt:"托管中", cls:"ok", left:left + " 天" };
+}
+function hostQuery(){
+  var v = (el("hostKey") ? el("hostKey").value : "").trim().toUpperCase();
+  var msg = el("hostMsg");
+  if(!v){ if(msg) msg.textContent = "先输入卡密或 QQ 号"; return; }
+  if(msg) msg.textContent = "正在查询…";
+  var c = sbCfg();
+  if(!c.url){ if(msg) msg.textContent = "还没连上云端，稍后再试"; return; }
+  fetch(c.url.replace(/\/+$/,"") + "/rest/v1/shop?id=eq.1&select=data", { headers: sbHeaders(), cache: "no-store" })
+    .then(function(r){ return r.json(); })
+    .then(function(j){
+      var d = (j && j[0] && j[0].data) || {};
+      var list = (d.sold || []).concat(d.cards || []);
+      var byCode = list.filter(function(x){ return String(x.code || "").toUpperCase() === v || String(x.pick || "").toUpperCase() === v; });
+      var byQQ = /^\d{5,12}$/.test(v) ? list.filter(function(x){ return String(x.account || "") === v; }) : [];
+      var hit = byCode.length ? byCode : byQQ;
+      if(!hit.length){
+        if(msg) msg.textContent = "查不到：这张卡密还没被激活过，或 QQ 号输错。先把卡密到对应入口输一次，就会自动记录。";
+        return;
+      }
+      var rec = hit[hit.length - 1];
+      var m = (d.menus || []).filter(function(x){ return x.key === rec.forKey; })[0] || {};
+      var tname = (typeof typeOf === "function" ? typeOf(rec.type || "") : {name:"卡密"}).name;
+      var e = hostExpOf(rec), st = hostStateOf(rec);
+      if(el("hostForm")) el("hostForm").style.display = "none";
+      if(el("hostResult")){
+        el("hostResult").style.display = "block";
+        el("hostResult").innerHTML = '<div class="host-card">'
+          + '<div class="host-row"><span>托管账号</span><b>' + (rec.account || "未绑定") + '</b></div>'
+          + '<div class="host-row"><span>卡密</span><b style="font-size:13px;word-break:break-all;">' + (rec.code || "") + '</b></div>'
+          + '<div class="host-row"><span>所属入口</span><b>' + (m.name || "未分类") + '</b></div>'
+          + '<div class="host-row"><span>套餐</span><b>' + tname + '</b></div>'
+          + '<div class="host-row"><span>开通时间</span><b>' + hostFmt(Number(rec.soldAt || rec.created || Date.now())) + '</b></div>'
+          + '<div class="host-row"><span>到期时间</span><b>' + (e.forever ? "永久有效" : hostFmt(e.exp)) + '</b></div>'
+          + '<div class="host-row"><span>剩余</span><b>' + st.left + '</b></div>'
+          + '<div class="host-state ' + st.cls + '">' + (st.cls === "ok" ? "✅ " : (st.cls === "warn" ? "⏰ " : "❌ ")) + st.txt + '</div>'
+          + '<div style="font-size:12px;color:#98a0b3;line-height:1.7;margin-top:10px;">到期前 3 天会有提示，续费后剩余天数会自动累加。</div>'
+          + '</div>';
+      }
+    })
+    .catch(function(){ if(msg) msg.textContent = "查询失败，检查网络后重试"; });
+}
+
+/* ===== 后台托管台账 ===== */
+var hostFilter = "all", HOST_CACHE = [];
+function loadHostLedger(){
+  var c = sbCfg();
+  if(!c.url){ renderHostLedger(); return; }
+  fetch(c.url.replace(/\/+$/,"") + "/rest/v1/shop?id=eq.1&select=data", { headers: sbHeaders(), cache: "no-store" })
+    .then(function(r){ return r.json(); })
+    .then(function(j){
+      var d = (j && j[0] && j[0].data) || {};
+      data.sold = d.sold || [];
+      data.cards = d.cards || [];
+      HOST_CACHE = (d.sold || []).slice();
+      renderHostLedger();
+    }).catch(function(){ HOST_CACHE = (data.sold || []).slice(); renderHostLedger(); });
+}
+function renderHostLedger(){
+  var box = el("hostList"); if(!box) return;
+  var src = HOST_CACHE.length ? HOST_CACHE : (data.sold || []);
+  var rows = src.map(function(rec){ return { rec: rec, st: hostStateOf(rec), e: hostExpOf(rec) }; });
+  if(hostFilter === "soon") rows = rows.filter(function(r){ return r.st.cls === "warn"; });
+  if(hostFilter === "exp") rows = rows.filter(function(r){ return r.st.cls === "bad"; });
+  rows.sort(function(a,b){ return (a.e.forever ? 9e15 : a.e.exp) - (b.e.forever ? 9e15 : b.e.exp); });
+  var okN = src.filter(function(r){ return hostStateOf(r).cls === "ok"; }).length;
+  var warnN = src.filter(function(r){ return hostStateOf(r).cls === "warn"; }).length;
+  var badN = src.filter(function(r){ return hostStateOf(r).cls === "bad"; }).length;
+  if(el("hostStat")) el("hostStat").textContent = "共 " + src.length + " 条 · 正常 " + okN + " · 快到期 " + warnN + " · 已到期 " + badN;
+  if(!rows.length){ box.innerHTML = '<div class="tip">这里还没有记录。客户用卡密激活后会自动出现。</div>'; return; }
+  var html = "";
+  rows.forEach(function(r){
+    var rec = r.rec;
+    var m = (data.menus || []).filter(function(x){ return x.key === rec.forKey; })[0] || {};
+    var tname = (typeof typeOf === "function" ? typeOf(rec.type || "") : {name:"卡密"}).name;
+    html += '<div class="host-led ' + r.st.cls + '">'
+      + '<div class="hl-top"><b>' + (rec.account || "未绑定QQ") + '</b><span class="hl-badge ' + r.st.cls + '">' + r.st.txt + '</span></div>'
+      + '<div class="hl-meta">' + (m.name || "未分类") + ' · ' + tname + ' · 到期 ' + (r.e.forever ? "永久" : hostFmt(r.e.exp)) + ' · 剩 ' + r.st.left + '</div>'
+      + '<div class="hl-meta" style="opacity:.7;font-size:11.5px;">卡密 ' + (rec.code || "") + '</div>'
+      + '<div class="hl-btns">'
+      + '<button type="button" class="ec-mini" onclick="hostRenew(\'' + (rec.code || "") + '\')">＋ 续费</button>'
+      + '<button type="button" class="ec-mini" onclick="hostSetExp(\'' + (rec.code || "") + '\')">改到期</button>'
+      + '<button type="button" class="ec-mini ec-del" onclick="hostUnbind(\'' + (rec.code || "") + '\')">解绑作废</button>'
+      + '</div></div>';
+  });
+  box.innerHTML = html;
+}
+function hostGet(code){
+  return (data.sold || []).filter(function(x){ return String(x.code || "") === String(code); })[0];
+}
+function hostRenew(code){
+  var rec = hostGet(code); if(!rec) return;
+  var d = Number(rec.days || 0);
+  if(d <= 0){ alert("这是永久卡，不需要续费"); return; }
+  var n = prompt("续费几天？（月卡 30、季卡 90、年卡 365）", d);
+  if(n === null) return;
+  n = parseInt(n, 10);
+  if(isNaN(n) || n <= 0){ alert("填正整数天数"); return; }
+  CARDS_DIRTY = true;
+  cloudMutate(function(dd){
+    var hit = (dd.sold || []).filter(function(x){ return x.code === code; })[0];
+    if(!hit) return { err: "记录不存在" };
+    var base = Number(hit.expireAt || 0) > 0 ? Number(hit.expireAt) : (Number(hit.soldAt || Date.now()) + Number(hit.days || 0) * 86400000);
+    if(base < Date.now()) base = Date.now();
+    hit.expireAt = base + n * 86400000;
+    return { ok: true };
+  }).then(function(){ loadHostLedger(); alert("✅ 已续 " + n + " 天"); })
+   .catch(function(e){ alert("续费失败：" + e.message); });
+}
+function hostSetExp(code){
+  var rec = hostGet(code); if(!rec) return;
+  var cur = hostExpOf(rec);
+  var v = prompt("新的到期日期（格式 2026-12-31）", cur.forever ? "" : new Date(cur.exp).toISOString().slice(0,10));
+  if(v === null || !v.trim()) return;
+  var ts = Date.parse(v.trim().replace(/-/g, "/") + " 23:59:59");
+  if(isNaN(ts)){ alert("日期看不懂，请照 2026-12-31 这样填"); return; }
+  CARDS_DIRTY = true;
+  cloudMutate(function(dd){
+    var hit = (dd.sold || []).filter(function(x){ return x.code === code; })[0];
+    if(!hit) return { err: "记录不存在" };
+    hit.expireAt = ts;
+    return { ok: true };
+  }).then(function(){ loadHostLedger(); alert("✅ 到期已改为 " + new Date(ts).toLocaleDateString()); })
+   .catch(function(e){ alert("修改失败：" + e.message); });
+}
+function hostUnbind(code){
+  if(!confirm("解绑作废？这张卡的托管记录会删掉，客户那边就查不到了")) return;
+  CARDS_DIRTY = true;
+  cloudMutate(function(dd){
+    dd.sold = (dd.sold || []).filter(function(x){ return x.code !== code; });
+    return { ok: true };
+  }).then(function(){ loadHostLedger(); alert("✅ 已解绑作废"); })
+   .catch(function(e){ alert("操作失败：" + e.message); });
+}
+
 function previewPay(){
   var py = data.pay || {};
   if(!py.on){ alert("现在「开启购买」是关的，客户点卡密按钮只会输卡密。先勾上「开启购买」再点保存并上线。"); return; }
@@ -6458,6 +6693,7 @@ var ADM_MENU = [
   {g:"内容设置", items:[
     {id:"basicBox",      ic:"🗂", t:"基础设置",     d:"标题 · 横幅 · 配色 · 页脚"},
     {id:"admEntry",      ic:"📚", t:"入口管理",     d:"入口图文 · 普通按钮 · 卡密按钮"},
+    {id:"hostBox",       ic:"🛡️", t:"托管台账",     d:"到期时间 · 续费 · 解绑"},
     {id:"admPool",       ic:"🔑", t:"各入口卡密池", d:"粘卡密 · 改次数天数 · 已售记录"},
     {id:"cardBox",       ic:"🎫", t:"收款码与订单", d:"收款码 · 订单 · 已售记录"}
   ]},
@@ -6511,6 +6747,7 @@ function admOpen(id, title){
   if(id === "admEntry"){ try{ renderEntryCards(); }catch(e){} }
   if(id === "admPool"){ try{ renderEntryCards(); renderSold(); refreshOrders(); }catch(e){} }
   if(id === "cardBox"){ try{ refreshOrders(); }catch(e){} }
+  if(id === "hostBox"){ try{ loadHostLedger(); }catch(e){} }
   v.classList.add("adm-page-mode");
   if(el("admPageTitle")) el("admPageTitle").textContent = (title || "") + " · 后台";
   v.scrollTop = 0;
@@ -6771,5 +7008,30 @@ _loadClick();
 renderHome();
 syncBotFab();
 </script>
+<style id="glassSkin">
+/* ===== 前台磨砂轻奢皮（紫蓝渐变 + 玻璃卡 + Q弹） ===== */
+body{background:linear-gradient(160deg,#eff2ff 0%,#e8edfa 45%,#f3ecff 100%)!important;}
+.phone{background:linear-gradient(165deg,#f2f5ff 0%,#e7ecfc 40%,#f5edff 100%)!important;border-color:rgba(208,216,245,.9)!important;box-shadow:0 26px 60px rgba(88,100,170,.16)!important;}
+.page:not(#viewAdmin) .pg-card, .menu{
+  background:rgba(255,255,255,.72)!important;
+  -webkit-backdrop-filter:blur(18px) saturate(170%); backdrop-filter:blur(18px) saturate(170%);
+  border:1px solid rgba(255,255,255,.85)!important; border-radius:22px!important;
+  box-shadow:0 12px 30px rgba(92,106,180,.13)!important;
+}
+.item{
+  background:rgba(255,255,255,.82)!important; border:1px solid rgba(255,255,255,.9)!important;
+  border-radius:22px!important; box-shadow:0 8px 20px rgba(92,106,180,.10)!important;
+  -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
+}
+.item:active{background:rgba(255,255,255,.95)!important;}
+.dialog{background:rgba(255,255,255,.97)!important;}
+.warn-btn,.pop-nav-btn{border-radius:16px!important;}
+.me-hero{background:linear-gradient(135deg,#5b7dff 0%,#7a6bff 46%,#6bb4ff 100%)!important;color:#fff!important;box-shadow:0 14px 30px rgba(91,125,255,.30)!important;}
+.me-hero .me-tag.vip{background:#fff!important;color:#5b5be0!important;}
+.bottom-nav{background:rgba(255,255,255,.9)!important;border-top:1px solid rgba(222,228,248,.9)!important;box-shadow:0 -6px 18px rgba(92,106,180,.10)!important;}
+.nav-item.on{background:rgba(107,124,255,.12)!important;color:#5b5be0!important;}
+.page:not(#viewAdmin) .pg-card h3{color:#3a3f5c!important;}
+.page:not(#viewAdmin) .pg-card .tip{color:#7c849c!important;}
+</style>
 </body>
 </html>
