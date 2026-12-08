@@ -554,7 +554,32 @@
   #viewAdmin .box label{color:#8a7d63;}
   /* ===== 后台布局加固：防横向溢出/文字被挤成竖条 ===== */
   .view.admin,.view.admin .box,.view.admin .body{overflow-x:hidden;}
-  #viewAdmin{padding-bottom:120px;}  /* 防底部固定按钮遮挡最后一块内容 */
+  #viewAdmin{padding-bottom:158px;}  /* 防底部固定按钮遮挡最后一块内容 */
+  /* ===== 后台菜单（列表式，仿微信「我」） ===== */
+  #viewAdmin .adm-grp-t{font-size:12px;color:#a0906c;margin:14px 0 6px 8px;letter-spacing:.5px;}
+  #viewAdmin .adm-grp{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 4px 14px rgba(140,110,40,.07);}
+  #viewAdmin .adm-row{display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer;border-bottom:1px solid #f5f1e8;transition:background .15s;}
+  #viewAdmin .adm-row:last-child{border-bottom:none;}
+  #viewAdmin .adm-row:active{background:#fbf6ea;}
+  #viewAdmin .adm-ic{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#fdf3dd,#f7e6c4);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+  #viewAdmin .adm-tx{flex:1;min-width:0;}
+  #viewAdmin .adm-t{font-size:14.5px;font-weight:600;color:#2d271d;}
+  #viewAdmin .adm-d{font-size:12px;color:#a49b88;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  #viewAdmin .adm-ar{color:#cfc8b8;font-size:19px;line-height:1;flex-shrink:0;}
+  #viewAdmin .adm-hd{background:linear-gradient(135deg,#fdf6e5,#f6e9c9);border:1px solid #ecd9a5;border-radius:16px;padding:14px 16px;color:#5d4a1e;font-size:13px;box-shadow:0 4px 14px rgba(140,110,40,.08);}
+  #viewAdmin .adm-page{display:none;}
+  #viewAdmin.adm-page-mode .adm-page.cur{display:block;}
+  #viewAdmin.adm-page-mode #admMenu,#viewAdmin.adm-page-mode .pwd-bar{display:none;}
+  #viewAdmin.adm-page-mode #admPageBar{display:flex;}
+  #viewAdmin #admPageBar{display:none;position:sticky;top:0;z-index:9;align-items:center;gap:10px;padding:10px 4px;margin-bottom:10px;background:#f6f2e6;border-radius:14px;}
+  #viewAdmin .adm-back{border:1px solid #e6d5ab;background:#fff;border-radius:999px;padding:5px 12px;font-size:12.5px;color:#7c6122;flex-shrink:0;}
+  #viewAdmin #admPageTitle{font-size:16px;font-weight:700;color:#2d271d;}
+  #viewAdmin.adm-page-mode .adm-page.cur>summary{display:none;}
+  #viewAdmin.adm-page-mode .adm-page.cur{border-radius:18px;}
+  #viewAdmin .save-bar{position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:520px;z-index:24;padding:9px 12px 12px;background:#f6f2e6;border-radius:18px 18px 0 0;box-shadow:0 -6px 18px rgba(120,100,60,.12);}
+  #viewAdmin .save-bar .tip{display:none;}
+  #viewAdmin .save-bar .save-btn{margin-top:0;}
+  #viewAdmin .save-bar .save-btn+.save-btn{margin-top:6px;height:34px!important;font-size:12.5px!important;border-radius:10px;}
   .view.admin .box input,.view.admin .box textarea,.view.admin .box select,
   .view.admin .box label,.view.admin .box .upload-btn,.view.admin .box .clear-btn,
   .view.admin .box button,.view.admin .box .tip{box-sizing:border-box;max-width:100%;}
@@ -1002,6 +1027,8 @@
   <!-- 后台视图 -->
   <div class="view admin" id="viewAdmin">
     <div class="pwd-bar" id="pwdBar">👤 当前身份：管理员（全部权限）</div>
+    <div id="admMenu"></div>
+    <div id="admPageBar"><button type="button" class="adm-back" onclick="admBack()">‹ 全部设置</button><div id="admPageTitle"></div></div>
     <!-- ① 基础设置（仅管理员） -->
     <details class="box admin-only" id="basicBox" open>
       <summary>① 基础设置（标题 / 横幅 / 配色 / 页脚）</summary>
@@ -1071,12 +1098,21 @@
     </details>
 
     <!-- 卡密系统（仅管理员） -->
-    <details class="box admin-only" id="cardBox">
-      <summary>③ 卡密（每个入口独立）</summary>
+    <!-- 卡密池（每个入口独立） -->
+    <details class="box admin-only" id="admPool" open>
+      <summary>📌 各入口卡密</summary>
       <div class="body">
         <div class="sub-sec">
-          <div class="sub-sec-title">📌 各入口卡密</div>
-          <div class="sub-sec-hint">点开入口 → 粘卡密 → 存进这个入口。每张卡的次数、天数都能单独改。</div>
+          <div class="sub-sec-hint">点开入口 → 粘卡密 → 存进这个入口。每张卡的次数、天数都能单独改；卡池列表每行右侧会显示归属入口和类型。</div>
+          <div id="entryCardsBox"></div>
+        </div>
+      </div>
+    </details>
+
+    <details class="box admin-only" id="cardBox" open>
+      <summary>💳 收款码 · 订单</summary>
+      <div class="body">
+        <div class="sub-sec">
           <div class="sub-sec" style="margin-bottom:12px;">
             <div class="sub-sec-title">💳 收款码 · 订单</div>
             <label style="display:flex;align-items:center;gap:8px;font-size:13px;margin:10px 0;"><input type="checkbox" id="payOn"> 开启购买（<b style="color:#f53f3f;">勾上</b>客户点卡密按钮才会显示你的收款码）</label>
@@ -1095,12 +1131,12 @@
             </div>
             <div id="orderBox"></div>
           </div>
-          <div id="entryCardsBox"></div>
         </div>
       </div>
     </details>
 
     <!-- ③ 入口管理（普通密码登录后只能改这里的内容） -->
+    <div class="adm-page" id="admEntry" data-t="入口管理">
     <div class="entry-head">
       <h3>④ 入口管理（<span id="entryCount">0</span> 个）</h3>
       <div style="display:flex;gap:6px;align-items:center;">
@@ -1109,6 +1145,7 @@
       </div>
     </div>
     <div id="cardsAdmin"></div>
+    </div>
 
     <!-- ⑤ 个人页快捷入口（每个独立配置） -->
     <details class="box admin-only" id="quickBox">
@@ -6343,6 +6380,75 @@ function refreshMe(){
   try{ myQQ = localStorage.getItem("shopMyQQ_v1") || ""; }catch(e){}
   // 点券 / 钻石 为展示用趣味数据，保持固定文案
 }
+var ADM_MENU = [
+  {g:"内容设置", items:[
+    {id:"basicBox",      ic:"🗂", t:"基础设置",     d:"标题 · 横幅 · 配色 · 页脚"},
+    {id:"admEntry",      ic:"📚", t:"入口管理",     d:"入口图文 · 普通按钮 · 卡密按钮"},
+    {id:"admPool",       ic:"🔑", t:"各入口卡密池", d:"粘卡密 · 改次数天数 · 已售记录"},
+    {id:"cardBox",       ic:"🎫", t:"收款码与订单", d:"收款码 · 订单 · 已售记录"}
+  ]},
+  {g:"页面功能", items:[
+    {id:"quickBox",      ic:"⚡", t:"常用功能",     d:"个人页快捷入口"},
+    {id:"botBox",        ic:"🤖", t:"AI 客服",      d:"自动回复 · 问答库"},
+    {id:"hubBox",        ic:"🧩", t:"功能面板",     d:"小入口 · 抖音视频"}
+  ]},
+  {g:"系统", items:[
+    {id:"adminOnlyBox",  ic:"🔒", t:"密码管理",     d:"修改普通密码"},
+    {id:"cloudBox",      ic:"☁️", t:"云端上线",     d:"连接 · 同步 · 备份"}
+  ]}
+];
+function admBuild(){
+  var menu = el("admMenu"); if(!menu) return;
+  var v = el("viewAdmin");
+  [].forEach.call(v.querySelectorAll("details.box"), function(b){ b.classList.add("adm-page"); b.open = true; });
+  var ent = el("admEntry"); if(ent) ent.classList.add("adm-page");
+  var st = { entry:0, cards:0, orders:0, sold:0 };
+  try{
+    st.entry = (data.menus || []).length;
+    st.cards = (data.cards || []).filter(function(c){ return !c.claimer && !c.disabled && Number(c.used||0) === 0; }).length;
+    st.orders = (data.orders || []).filter(function(o){ return o.status !== "done"; }).length;
+    st.sold = (data.sold || []).length;
+  }catch(e){}
+  var desc = {
+    admEntry:  st.entry + " 个入口 · 图文/按钮配置",
+    admPool:   "卡池 " + st.cards + " 张可用 · 已售 " + st.sold,
+    cardBox:   "收款码 · 待确认订单 " + st.orders
+  };
+  var html = '<div class="adm-hd">📋 点下面任意一项进入编辑；改完记得在最下面点「保存并上线」。</div>';
+  ADM_MENU.forEach(function(g){
+    var rows = "";
+    g.items.forEach(function(it){
+      var pg = el(it.id); if(!pg) return;
+      if(pg.classList.contains("admin-only") && typeof role !== "undefined" && role !== "admin") return;
+      rows += '<div class="adm-row" onclick="admOpen(\''+it.id+'\',\''+it.t+'\')">'
+        + '<div class="adm-ic">' + it.ic + '</div>'
+        + '<div class="adm-tx"><div class="adm-t">' + it.t + '</div><div class="adm-d">' + (desc[it.id] || it.d) + '</div></div>'
+        + '<div class="adm-ar">›</div></div>';
+    });
+    if(rows) html += '<div class="adm-grp-t">' + g.g + '</div><div class="adm-grp">' + rows + '</div>';
+  });
+  menu.innerHTML = html;
+}
+function admOpen(id, title){
+  var v = el("viewAdmin");
+  [].forEach.call(v.querySelectorAll(".adm-page"), function(p){ p.classList.remove("cur"); });
+  var pg = el(id);
+  if(pg){ pg.classList.add("cur"); if(pg.tagName === "DETAILS") pg.open = true; }
+  if(id === "admEntry"){ try{ renderEntryCards(); }catch(e){} }
+  if(id === "admPool"){ try{ renderEntryCards(); renderSold(); refreshOrders(); }catch(e){} }
+  if(id === "cardBox"){ try{ refreshOrders(); }catch(e){} }
+  v.classList.add("adm-page-mode");
+  if(el("admPageTitle")) el("admPageTitle").textContent = (title || "") + " · 后台";
+  v.scrollTop = 0;
+}
+function admBack(){
+  var v = el("viewAdmin"); if(!v) return;
+  v.classList.remove("adm-page-mode");
+  [].forEach.call(v.querySelectorAll(".adm-page"), function(p){ p.classList.remove("cur"); });
+  v.scrollTop = 0;
+  admBuild();
+  [].forEach.call(v.querySelectorAll(".admin-only"), function(e){ e.style.display = (role === "admin") ? "" : "none"; });
+}
 function buildAdminNav(){
   var v = el("viewAdmin"); if(!v) return;
   var old = el("adminNav"); if(old) old.parentNode.removeChild(old);
@@ -6382,7 +6488,7 @@ function switchView(toAdmin){
   el("switchBtn").textContent = toAdmin ? "返回首页" : "后台";
   var nav = document.getElementById("bottomNav");
   if(nav) nav.style.display = toAdmin ? "none" : "flex";
-  if(toAdmin){ loadAdmin(); buildAdminNav(); } else refreshMe();
+  if(toAdmin){ loadAdmin(); admBuild(); admBack(); } else refreshMe();
 }
 el("switchBtn").addEventListener("click", function(){
   if(inAdmin){ switchView(false); return; }
