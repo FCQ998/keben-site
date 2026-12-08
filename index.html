@@ -3727,7 +3727,33 @@ function entryPriceRow(k){
       + '<input class="ec-price-in" data-k="' + k + '" data-t="' + t.key + '" value="' + (pr[t.key] || "") + '" inputmode="decimal" style="width:58px;height:30px;border:1px solid #eceef2;border-radius:8px;padding:0 6px;font-size:12.5px;"></label>';
   });
   h += '</div>';
+  h += '<button type="button" class="ec-mini" style="margin-top:8px;" onclick="saveEntryPrices(\'' + k + '\')">💾 保存价格</button>';
   return h;
+}
+function saveEntryPrices(k){
+  collectEntryPrices(k);
+  saveData();
+  alert("✅ 价格已保存并上线");
+}
+function collectEntryPrices(k){
+  var m = data.menus.filter(function(x){ return x.key === k; })[0]; if(!m) return;
+  m.prices = m.prices || {};
+  var row = document.getElementById("ecBody-" + k);
+  if(row){
+    Array.prototype.slice.call(row.querySelectorAll(".ec-price-in")).forEach(function(inp){
+      m.prices[inp.getAttribute("data-t")] = (inp.value || "").trim();
+    });
+  }
+}
+function saveEntryAll(k){
+  collectEntryPrices(k);
+  var m = data.menus.filter(function(x){ return x.key === k; })[0];
+  if(m){
+    var pv = document.getElementById("ecPrice-" + k); if(pv) m.price = (pv.value || "").trim();
+    var ps = document.getElementById("ecPay-" + k); if(ps) m.payOn = !!ps.checked;
+  }
+  renderEntryCards(); saveData();
+  alert("✅ 这个入口的设置已保存并上线");
 }
 function renderEntryTypes(k){
   var box = el("ecTypes-"+k); if(!box) return;
@@ -3737,7 +3763,13 @@ function renderEntryTypes(k){
     b.type = "button";
     b.className = "ec-type" + (entryTypeOf(k) === t.key ? " on" : "");
     b.textContent = t.name;
-    b.onclick = function(){ entryType[k] = t.key; renderEntryTypes(k); };
+    b.onclick = function(){
+      entryType[k] = t.key;
+      var mm = data.menus.filter(function(x){ return x.key === k; })[0];
+      if(mm) mm.entryType = t.key;
+      renderEntryTypes(k);
+      saveData();
+    };
     box.appendChild(b);
   });
 }
@@ -3802,11 +3834,12 @@ function renderEntryCards(){
         '<div class="ec-types" id="ecTypes-'+k+'"></div>'+
         '<textarea id="ec-'+k+'" rows="3" style="font-family:monospace;font-size:12.5px;margin-top:8px;" placeholder="一行一张，粘在这里 → 点下面按钮入库"></textarea>'+
         '<div class="ec-btns" style="margin-top:8px;">'+
-          '<button type="button" class="ec-mini" onclick="pasteEntryCards('+"'"+k+"'"+')">📥 存进这个入口</button>'+
+          '<button type="button" class="ec-mini" style="font-weight:700;" onclick="pasteEntryCards('+"'"+k+"'"+')">✅ 保存卡密</button>'+
           '<button type="button" class="ec-mini" onclick="copyEntryCards('+"'"+k+"'"+')">📋 复制未用</button>'+
           '<button type="button" class="ec-mini ec-del" onclick="clearEntryCards('+"'"+k+"'"+')">🗑 清空</button>'+
         '</div>'+
         '<div class="ec-list" id="ecList-'+k+'">'+renderCardsOfEntry(k)+'</div>'+
+        '<button type="button" class="save-btn" style="margin-top:12px;height:42px;font-size:15px;" onclick="saveEntryAll('+"'"+k+"'"+')">💾 保存这个入口并上线</button>'+
       '</div>';
     box.appendChild(row);
     var ps2 = row.querySelector("#ecPay-"+k);
@@ -3816,6 +3849,11 @@ function renderEntryCards(){
     var cs2 = row.querySelector("#ecClaim-"+k);
     if(cs2){ cs2.checked = !!m.claimOn; cs2.onchange = function(){ m.claimOn = this.checked; saveData(); }; }
     Array.prototype.slice.call(row.querySelectorAll(".ec-price-in")).forEach(function(inp){
+      inp.oninput = function(){
+        var mm = data.menus.filter(function(x){ return x.key === k; })[0]; if(!mm) return;
+        mm.prices = mm.prices || {};
+        mm.prices[this.getAttribute("data-t")] = (this.value || "").trim();
+      };
       inp.onchange = function(){
         var mm = data.menus.filter(function(x){ return x.key === k; })[0]; if(!mm) return;
         mm.prices = mm.prices || {};
@@ -3934,7 +3972,7 @@ function pasteEntryCards(k){
     var t = line.trim(); if(!t) return;
     var parts = t.split(/[,\s]+/).filter(function(x){ return x; });
     var code = (parts[0] || "").toUpperCase(); if(!code) return;
-    var ty = entryTypeOf(k);
+    var ty = m.entryType || entryTypeOf(k);
     var days = parts.length > 1 ? Number(parts[1]) : typeOf(ty).days;
     var maxUse = parts.length > 2 ? Number(parts[2]) : 1;
     if(isNaN(days)) days = 0; if(isNaN(maxUse)) maxUse = 0;
