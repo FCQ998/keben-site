@@ -1820,12 +1820,13 @@ function renderAdminCards(){
             '<div><label>文字颜色</label><input type="color" id="nbPopColor-'+k+'" style="height:40px;padding:4px;" value="#1d2129"></div>'+
             '<div><label>文字字号(px)</label><input type="number" id="nbPopSize-'+k+'" min="12" max="30" value="14"></div>'+
           '</div>'+
-        '</div>'+
-        '<div class="sys-btn-sec" style="margin-top:12px;">'+
-          '<div class="sys-btn-title">🔑 卡密按钮 · 对接卡密（天卡 / 月卡 / 年卡…）</div>'+
+          '<div style="border-top:1px dashed #c9d8ff;margin:16px 0 12px;"></div>'+
+          '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">'+
+            '<div class="sys-btn-title" style="margin:0;">🔑 卡密按钮（接在普通按钮后面一起显示）</div>'+
+            '<button type="button" class="ec-mini" style="flex:0 0 auto;font-weight:700;" onclick="addCk(\''+k+'\')">＋ 添加</button>'+
+          '</div>'+
           '<div class="sub-sec-hint">每个按钮对应一种卡密类型，客户点哪个就买/输哪种卡。价格留空则用「分类型价格」里设的价。</div>'+
           '<div id="ckBox-'+k+'"></div>'+
-          '<button type="button" class="upload-btn" style="margin-top:8px;justify-content:center;" onclick="addCk(\''+k+'\')">＋ 添加卡密按钮</button>'+
         '</div>'+
       '</div>'+
 
