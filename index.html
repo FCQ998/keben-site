@@ -1045,6 +1045,10 @@
       <input id="inpBanner">
       <label class="upload-btn" for="fileBanner">📷 上传横幅照片</label>
       <input type="file" id="fileBanner" class="file-input" accept="image/*">
+      <label>横幅封面图（可选，视频加载前先显示这张，看起来不黑屏）</label>
+      <input id="inpBannerPoster" placeholder="https://... 图片链接">
+      <label class="upload-btn" for="fileBannerPoster">🖼 上传封面图</label>
+      <input type="file" id="fileBannerPoster" class="file-input" accept="image/*">
       <label>横幅视频（可多个，一行一个 https 链接，自动轮番播放）</label>
       <textarea id="inpBannerVids" rows="3" placeholder="https://xxx.mp4&#10;https://yyy.mp4"></textarea>
       <label class="upload-btn" for="fileBannerVid">🎬 上传本地视频（自动压缩，大文件稍等几秒）</label>
@@ -1657,6 +1661,8 @@ function playBannerVid(vids, i){
   v.setAttribute("webkit-playsinline", "true");
   v.autoplay = true;
   v.preload = "auto";
+  v.loop = (vids.length === 1);
+  if(data.bannerPoster) v.poster = data.bannerPoster;
   v.onended = function(){
     if(bannerTimer){ clearTimeout(bannerTimer); bannerTimer = null; }
     if(vids.length === 1){ v.currentTime = 0; v.play().catch(function(){}); }
@@ -2036,6 +2042,7 @@ function loadAdmin(){
   el("inpTitleImg").value = data.titleImg || "";
   el("inpBanner").value = data.banner;
   if(el("inpBannerVids")) el("inpBannerVids").value = (data.bannerVids || []).filter(function(u){ return u && u !== SLIM_MARK; }).join("\n");
+  if(el("inpBannerPoster")) el("inpBannerPoster").value = data.bannerPoster || "";
   if(el("inpBannerAuto")) el("inpBannerAuto").checked = data.bannerAuto !== false;
   if(el("inpDyVids")) el("inpDyVids").value = (data.dyVids || []).join("\n");
   if(el("inpBannerEvery")) el("inpBannerEvery").value = (data.bannerEvery === 0) ? "0" : (data.bannerEvery || 12);
@@ -2522,6 +2529,7 @@ function compressVideo(file){
   });
 })();
 bindIconUpload("fileTitleImg", "inpTitleImg");
+bindIconUpload("fileBannerPoster", "inpBannerPoster");
 (function(){
   var fp = el("filePayQr");
   if(!fp) return;
@@ -2569,7 +2577,7 @@ function keepOrVal(id, oldVal){
   return e.value;
 }
 function trackAdminFields(){
-  ["inpTitle","inpTitleImg","inpBanner","inpBannerVids","payQr","payTip","inpQQ","inpNotice","inpFooter","inpFooterLink"].forEach(trackField);
+  ["inpTitle","inpTitleImg","inpBanner","inpBannerVids","inpBannerPoster","payQr","payTip","inpQQ","inpNotice","inpFooter","inpFooterLink"].forEach(trackField);
 }
 function renderPayPrev(){
   var box = el("payQrPrev"); if(!box) return;
@@ -2640,6 +2648,7 @@ function collectForm(){
   data.bannerVids = el("inpBannerVids")
     ? splitLines(keepOrVal("inpBannerVids", (data.bannerVids || []).join("\n")))
     : (data.bannerVids || []);
+  if(el("inpBannerPoster")) data.bannerPoster = keepOrVal("inpBannerPoster", data.bannerPoster || "").trim();
   if(el("inpBannerAuto")) data.bannerAuto = !!el("inpBannerAuto").checked;
   collectHub();
   if(el("inpDyVids")) data.dyVids = splitLines(el("inpDyVids").value);
@@ -3135,6 +3144,7 @@ function importConfig(){
   data.sold = obj.sold || data.sold || [];
   data.orders = obj.orders || data.orders || [];
   data.bannerVids = obj.bannerVids || data.bannerVids || [];
+  data.bannerPoster = obj.bannerPoster || data.bannerPoster || "";
   data.pay = Object.assign({}, data.pay || {}, obj.pay || {});
   data.claim = Object.assign({}, data.claim || {}, obj.claim || {});
   data.cardBtn = Object.assign({}, data.cardBtn || {}, obj.cardBtn || {});
@@ -6649,6 +6659,7 @@ function applyObj(obj){
   data.sold = obj.sold || data.sold || [];
   data.orders = obj.orders || data.orders || [];
   data.bannerVids = obj.bannerVids || data.bannerVids || [];
+  data.bannerPoster = obj.bannerPoster || data.bannerPoster || "";
   data.pay = Object.assign({}, data.pay || {}, obj.pay || {});
   data.claim = Object.assign({}, data.claim || {}, obj.claim || {});
   data.theme = Object.assign({}, data.theme, obj.theme || {});
