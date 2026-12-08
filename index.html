@@ -3718,10 +3718,14 @@ function approveOrder(oid){
   cloudMutate(function(d){
     var o = (d.orders || []).filter(function(x){ return x.id === oid; })[0];
     if(!o || o.status === "done") return { err: "这个订单已经处理过了" };
+    var wantType = o.cardType || "";
     var pool = (d.cards || []).filter(function(c){
-      return c.forKey === o.entryKey && !c.disabled && !c.claimer && Number(c.used || 0) === 0;
+      return c.forKey === o.entryKey && (!wantType || c.type === wantType) && !c.disabled && !c.claimer && Number(c.used || 0) === 0;
     });
-    if(!pool.length) return { err: "这个入口没有可用卡密了，先补卡再确认" };
+    if(!pool.length){
+      if(wantType) return { err: "这个入口没有「" + typeOf(wantType).name + "」的可用卡，先补这种卡再确认" };
+      return { err: "这个入口没有可用卡密了，先补卡再确认" };
+    }
     var card = pool[0];
     var keep = {
       code: card.code, forKey: card.forKey, type: card.type || "", days: card.days || 0,
