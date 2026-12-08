@@ -1062,12 +1062,14 @@
           <div class="sub-sec-hint">点开入口 → 粘卡密 → 存进这个入口。每张卡的次数、天数都能单独改。</div>
           <div class="sub-sec" style="margin-bottom:12px;">
             <div class="sub-sec-title">💳 收款码 · 订单</div>
-            <label style="display:flex;align-items:center;gap:8px;font-size:13px;margin:10px 0;"><input type="checkbox" id="payOn"> 开启购买（关掉则只能输已有卡密）</label>
+            <label style="display:flex;align-items:center;gap:8px;font-size:13px;margin:10px 0;"><input type="checkbox" id="payOn"> 开启购买（<b style="color:#f53f3f;">勾上</b>客户点卡密按钮才会显示你的收款码）</label>
             <label>收款二维码（一行一个链接）</label>
             <textarea id="payQr" rows="2" placeholder="https://..."></textarea>
             <label class="upload-btn" for="filePayQr">📷 上传收款码</label>
             <input type="file" id="filePayQr" class="file-input" accept="image/*">
             <div id="payQrPrev" style="display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px;"></div>
+            <div id="payWarn" style="font-size:12.5px;line-height:1.7;margin:4px 0 2px;"></div>
+            <button type="button" class="ec-mini" onclick="previewPay()" style="margin-bottom:6px;">🔍 预览客户看到的付款页</button>
             <label>付款说明</label>
             <textarea id="payTip" rows="2" placeholder="扫码付款后填订单号和QQ号，管理员确认后自动发卡。"></textarea>
             <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;">
@@ -1973,6 +1975,16 @@ function loadAdmin(){
   if(el("payOn")){
     var py = data.pay || {};
     el("payOn").checked = !!py.on;
+    if(!el("payOn").__b){
+      el("payOn").__b = true;
+      el("payOn").addEventListener("change", function(){
+        var on = !!this.checked;
+        data.pay = Object.assign({}, data.pay || {}, { on: on, qrImgs: splitLines(el("payQr").value), tip: (el("payTip").value || "").trim() });
+        renderPayPrev();
+        saveData();
+        showRoleToast && showRoleToast(on ? "已开启购买，正在保存上线…" : "已关闭购买，正在保存上线…");
+      });
+    }
     el("payQr").value = (py.qrImgs || []).join("\n");
     el("payTip").value = py.tip || "";
     renderPayPrev();
@@ -2447,8 +2459,10 @@ bindIconUpload("fileTitleImg", "inpTitleImg");
         if(!out || out.length < 20) out = cv.toDataURL("image/jpeg", 0.85);
         var box = el("payQr"); var ex = (box.value || "").trim();
         box.value = ex ? ex + "\n" + out : out;
+        if(el("payOn") && !el("payOn").checked){ el("payOn").checked = true; data.pay = Object.assign({}, data.pay||{}, {on:true}); }
         renderPayPrev();
-        alert("✅ 收款码已加进来（约 " + Math.round(out.length/1024) + "KB）\n点最下面「保存并上线」后前台就能看到。");
+        try{ saveData(); }catch(e){}
+        alert("✅ 收款码已加进来（约 " + Math.round(out.length/1024) + "KB），已自动保存到云端。\n记得勾上「开启购买」，客户那边才会显示收款码页面。");
       };
       img.onerror = function(){ alert("这张图读不出来，换一张二维码截图试试"); };
       img.src = reader.result;
@@ -2462,6 +2476,13 @@ bindIconUpload("fileTitleImg", "inpTitleImg");
 function renderPayPrev(){
   var box = el("payQrPrev"); if(!box) return;
   var urls = splitLines(el("payQr") ? el("payQr").value : "");
+  var wn = el("payWarn");
+  if(wn){
+    var on = !!(el("payOn") && el("payOn").checked);
+    if(urls.length && !on){ wn.style.color = "#f53f3f"; wn.textContent = "⚠ 收款码有了，但「开启购买」没勾 → 客户那边看不到付款页，勾上后点保存并上线"; }
+    else if(urls.length && on){ wn.style.color = "#00a870"; wn.textContent = "✅ 已就绪：客户点卡密按钮就能看到收款码"; }
+    else { wn.textContent = ""; }
+  }
   if(!urls.length){ box.innerHTML = '<span style="font-size:12px;color:#86909c;">还没有收款码，点上面按钮上传</span>'; return; }
   box.innerHTML = "";
   urls.forEach(function(u, idx){
@@ -2478,6 +2499,24 @@ function delPayQr(i){
   lines.splice(i, 1);
   el("payQr").value = lines.join("\n");
   renderPayPrev();
+}
+function previewPay(){
+  var py = data.pay || {};
+  if(!py.on){ alert("现在「开启购买」是关的，客户点卡密按钮只会输卡密。先勾上「开启购买」再点保存并上线。"); return; }
+  if(!(py.qrImgs || []).length){ alert("还没有可用的收款码，先上传一张并保存上线。"); return; }
+  var m = (data.menus || []).filter(function(x){ return x.payOn || true; })[0];
+  openPay(m);
+}
+function delOrder(id){
+  if(!confirm("删除这条订单记录？\n只删记录，已经发出去的卡密不受影响。")) return;
+  if(typeof cloudMutate !== "function"){ alert("需要联网"); return; }
+  cloudMutate(function(dd){
+    dd.orders = (dd.orders || []).filter(function(x){ return x.id !== id; });
+    return { ok: true };
+  }).then(function(){
+    data.orders = (data.orders || []).filter(function(x){ return x.id !== id; });
+    renderOrderList(); saveData();
+  }).catch(function(e){ alert("删除失败：" + (e.message || "检查网络")); });
 }
 function collectForm(){
   ensureQuick();
@@ -3588,6 +3627,7 @@ function renderOrderList(){
     if(o.status === "done"){
       html += '<button type="button" class="ec-mini" onclick="markOrderChecked(&#39;' + o.id + '&#39;, ' + (o.checked ? "false" : "true") + ')">' + (o.checked ? "取消核实" : "✔ 核实") + '</button>';
     }
+    html += '<button type="button" class="ec-mini ec-del" onclick="delOrder(&#39;' + o.id + '&#39;)">🗑 删除</button>';
     html += '</div>';
   });
   box.innerHTML = html;
