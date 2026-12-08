@@ -4404,6 +4404,15 @@ function closeQqLevel(){
 function qqDaysOf(l){ return l * (l + 4); }
 function qqIconStr(l){
   var crown = Math.floor(l / 64), sun = Math.floor((l % 64) / 16), moon = Math.floor((l % 16) / 4), star = l % 4;
+  var total = crown + sun + moon + star;
+  if(total > 10){
+    var parts = [];
+    if(crown) parts.push(crown + "👑");
+    if(sun) parts.push(sun + "☀️");
+    if(moon) parts.push(moon + "🌙");
+    if(star) parts.push(star + "⭐");
+    return parts.join(" ");
+  }
   var out = "";
   for(var i=0;i<crown;i++) out += "👑";
   for(var i=0;i<sun;i++) out += "☀️";
@@ -4418,15 +4427,21 @@ function qqParseNum(id){
   var n = parseFloat(v);
   return isNaN(n) ? null : n;
 }
+function qqMsg(txt){
+  var box = el("qqlRes"); if(!box) return;
+  box.style.display = "block";
+  box.innerHTML = '<div style="color:#f53f3f;font-size:13.5px;line-height:1.9;padding:4px 2px;">' + txt + '</div>';
+}
 function qqCalc(){
   var l1 = qqParseNum("qqlCur"), l2 = qqParseNum("qqlGoal");
   var rem = qqParseNum("qqlRem"), acc = qqParseNum("qqlAcc");
   var box = el("qqlRes");
-  if(l1 === null || l2 === null){ alert("请先填当前等级和目标等级"); return; }
+  if(l1 === null || l2 === null){ qqMsg("先在上面的框里填当前等级和目标等级"); return; }
   l1 = Math.floor(l1); l2 = Math.floor(l2);
-  if(l1 < 1 || l1 > 144){ alert("当前等级请填 1–144 之间的数字"); return; }
-  if(l2 < 1 || l2 > 144){ alert("目标等级请填 1–144 之间的数字"); return; }
-  if(l2 <= l1){ alert("目标等级要大于当前等级"); return; }
+  var CAP = 999999;
+  if(l1 < 1 || l1 > CAP){ qqMsg("当前等级要大于 0、不超过 " + CAP); return; }
+  if(l2 < 1 || l2 > CAP){ qqMsg("目标等级要大于 0、不超过 " + CAP); return; }
+  if(l2 <= l1){ qqMsg("目标等级要大于当前等级（现在填的是 " + l1 + " → " + l2 + "）"); return; }
   if(acc === null) acc = 0;
   if(acc < 0) acc = 0;
   var daily = 1 + acc;
@@ -4435,9 +4450,7 @@ function qqCalc(){
   if(rem !== null && rem >= 0 && rem <= needNext){
     curTotal = qqDaysOf(l1 + 1) - rem;
   } else {
-    if(rem !== null && rem > needNext){
-      setTimeout(function(){ alert("「还差 " + rem + " 天」超过了升下一级的跨度（本级只需 " + needNext + " 天），已按刚进入 " + l1 + " 级计算"); }, 60);
-    }
+    var noteRem = (rem !== null && rem > needNext) ? ("已按刚进入 " + l1 + " 级计算（还差天数超过了本级跨度 " + needNext + " 天）") : "";
     curTotal = qqDaysOf(l1);
   }
   var need = qqDaysOf(l2) - curTotal;
@@ -4452,6 +4465,9 @@ function qqCalc(){
     + '<div class="qql-row"><span>升到目标还需活跃</span><b>' + Math.round(need) + ' 天</b></div>'
     + '<div class="qql-row"><span>每日成长速度</span><b>' + (daily === 1 ? "1 天（无加速）" : daily.toFixed(2) + " 天/天") + '</b></div>'
     + '<div class="qql-row"><span>预计自然日</span><b style="font-size:15px;">约 ' + days + ' 天</b></div>';
+  if(typeof noteRem !== "undefined" && noteRem){
+    rowsHtml += '<div style="font-size:12px;color:#9a8fc4;margin-top:8px;line-height:1.7;">' + noteRem + '</div>';
+  }
   box.innerHTML = rowsHtml;
 }
 function showPane(id){
