@@ -595,38 +595,6 @@
   #viewAdmin .tip{color:#9c9080;}
   #viewAdmin .e-tab{border-radius:999px;}
   #viewAdmin .e-tab.on{background:linear-gradient(135deg,#b08a3f,#8a6516);border-color:#8a6516;}
-  /* ===== 磨砂轻奢（前台） ===== */
-  .phone{background:linear-gradient(165deg,#eff3ff 0%,#e6ecfd 40%,#f4ecff 100%);}
-  .view:not(.admin) .pg-card,.menu,.dialog,.me-hero{
-    background:rgba(255,255,255,.74)!important;
-    -webkit-backdrop-filter:blur(18px) saturate(170%);
-    backdrop-filter:blur(18px) saturate(170%);
-    border:1px solid rgba(255,255,255,.8);
-    box-shadow:0 12px 32px rgba(92,106,180,.14);
-  }
-  .view:not(.admin) .pg-card,.me-hero{border-radius:22px!important;}
-  .view:not(.admin) .pg-card h3{color:#2f3550;}
-  /* 托管卡片 */
-  .host-card{background:linear-gradient(160deg,rgba(255,255,255,.9),rgba(244,246,255,.85));border-radius:18px;padding:14px 14px 12px;border:1px solid #e7ebfb;}
-  .host-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;font-size:13px;border-bottom:1px dashed #e9ecf7;}
-  .host-row span{color:#8b93a7;flex-shrink:0;}
-  .host-row b{color:#2b3040;font-weight:600;text-align:right;}
-  .host-state{margin-top:12px;text-align:center;padding:9px;border-radius:13px;font-size:13.5px;font-weight:700;}
-  .host-state.ok{background:#e6f7ef;color:#00875a;}
-  .host-state.warn{background:#fff4e5;color:#c76a00;}
-  .host-state.bad{background:#ffe8ec;color:#c2185b;}
-  /* 后台台账 */
-  .host-led{background:#fff;border-radius:14px;padding:10px 12px;margin-bottom:8px;border:1px solid #eef0f7;box-shadow:0 4px 12px rgba(90,105,180,.06);}
-  .host-led.warn{border-color:#ffd8a8;background:#fffaf2;}
-  .host-led.bad{border-color:#ffc7d4;background:#fff7f9;}
-  .hl-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;}
-  .hl-top b{font-size:14px;color:#2b3040;}
-  .hl-badge{font-size:11.5px;padding:2px 9px;border-radius:999px;font-weight:600;}
-  .hl-badge.ok{background:#e6f7ef;color:#00875a;}
-  .hl-badge.warn{background:#fff4e5;color:#c76a00;}
-  .hl-badge.bad{background:#ffe8ec;color:#c2185b;}
-  .hl-meta{font-size:12px;color:#7b8398;line-height:1.7;}
-  .hl-btns{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;}
   .save-btn:active{transform:scale(.94);}
   .pop-nav-btn,.pop-link-btn{border-radius:16px;box-shadow:0 10px 20px rgba(122,92,255,.22), inset 0 1px 0 rgba(255,255,255,.22);}
   .pop-nav-btn:active,.pop-link-btn:active{transform:scale(.92);}
@@ -643,64 +611,84 @@
 
   /* ===== 奶油金 主题（参照卡密兑换页） ===== */
   :root{
-    --bg:#eef1fc; --card:#ffffff; --line:#e6eafb; --text:#2f3550; --muted:#7b839c;
-    --accent:#5b5be0; --accent-2:#6b7cff;
+    --bg:#f7f2e7; --card:#ffffff; --line:#ece3d2; --text:#3a2f1d; --muted:#8d8271;
+    --accent:#8a6a1f; --accent-2:#a9843a;
   }
-  body{background:#f0f2ff;color:var(--text);}
-  .phone{background:var(--bg);border-color:#dfe4fb;box-shadow:0 24px 60px rgba(80,60,20,.16);}
-  .topbar .switch{color:#5b5be0;border-color:#cfd6f5;background:#ffffff;}
-  .sound-btn{background:#ffffff;color:#5b5be0;box-shadow:0 6px 14px rgba(120,95,40,.14);}
-  .banner{background:linear-gradient(145deg,#e9ecff,#dfe3fb);}
-  .banner .ph{color:#a0a6c0;}
+  body{background:#f2ece0;color:var(--text);}
+  .phone{background:var(--bg);border-color:#e9dfcd;box-shadow:0 24px 60px rgba(80,60,20,.16);}
+  .topbar .switch{color:#8a6a1f;border-color:#d9c79c;background:#fffdf7;}
+  .sound-btn{background:#fffdf7;color:#8a6a1f;box-shadow:0 6px 14px rgba(120,95,40,.14);}
+  .banner{background:linear-gradient(145deg,#efe7d4,#e2d7bf);}
+  .banner .ph{color:#a99b7d;}
 
   .quick-btn{color:#fff;}
-  .q1{background:linear-gradient(145deg,#6b7cff,#4f5bd5);box-shadow:0 8px 18px rgba(140,105,30,.28);}
-  .q2{background:linear-gradient(145deg,#7d8bff,#5f5fe8);box-shadow:0 8px 18px rgba(150,112,31,.26);}
-  .q3{background:linear-gradient(145deg,#8098ff,#5f70f0);box-shadow:0 8px 18px rgba(160,124,44,.26);}
+  .q1{background:linear-gradient(145deg,#a9843a,#8a6516);box-shadow:0 8px 18px rgba(140,105,30,.28);}
+  .q2{background:linear-gradient(145deg,#b89448,#96701f);box-shadow:0 8px 18px rgba(150,112,31,.26);}
+  .q3{background:linear-gradient(145deg,#c7a45c,#a37c2c);box-shadow:0 8px 18px rgba(160,124,44,.26);}
 
-  .qq-bar{background:rgba(107,124,255,.10);}
-  .qq-scroll{color:#5b5be0;}
+  .qq-bar{background:rgba(160,124,44,.10);}
+  .qq-scroll{color:#8a6a1f;}
 
   /* 入口：3 列 × 2 排 */
   .menu{flex:0 0 auto;margin:0 16px 6px;padding:2px 2px;background:transparent;border-radius:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;overflow:visible;}
   .menu::-webkit-scrollbar{display:block;}
-  .menu .item{flex-direction:column;justify-content:center;gap:8px;width:auto;padding:14px 6px 11px;border-radius:18px;background:var(--card);border:1px solid #e8ebf9;box-shadow:0 8px 18px rgba(120,95,40,.10);}
+  .menu .item{flex-direction:column;justify-content:center;gap:8px;width:auto;padding:14px 6px 11px;border-radius:18px;background:var(--card);border:1px solid #f0e7d6;box-shadow:0 8px 18px rgba(120,95,40,.10);}
   .menu .avatar{width:58px;height:58px;font-size:26px;box-shadow:0 8px 18px rgba(120,95,40,.18), inset 0 -3px 8px rgba(0,0,0,.06);}
-  .menu .item span{flex:none;text-align:center;font-size:14px;font-weight:600;color:#2f3550;}
+  .menu .item span{flex:none;text-align:center;font-size:14px;font-weight:600;color:#3a2f1d;}
   .menu .item::after{content:none;}
 
   /* 个人页 + 分页统一金色 */
-  .pg-title{color:#2f3550;}
-  .pg-sub{color:#7b839c;}
-  .pg-card{background:var(--card);border:1px solid #e8ebf9;box-shadow:0 10px 22px rgba(120,95,40,.08);}
-  .pg-card h3{color:#2f3550;}
-  .pg-btn{background:linear-gradient(145deg,#6b7cff,#4f5bd5);box-shadow:0 8px 18px rgba(140,105,30,.26);}
-  .pg-btn.orange{background:linear-gradient(145deg,#8fa8ff,#6b7cff);box-shadow:0 8px 18px rgba(160,124,44,.24);}
-  .pg-btn.blue{background:linear-gradient(145deg,#7d8bff,#5f5fe8);box-shadow:0 8px 18px rgba(150,112,31,.24);}
-  .pg-btn.gray{background:#f3f5ff;color:#5b5be0;border:1px solid #e9dfc8;box-shadow:none;}
-  .pg-mini{border-color:#cfd6f5;color:#5b5be0;background:#ffffff;}
-  .pg-row{border-bottom-color:#eaeefb;color:#2f3550;}
-  .bottom-nav{background:rgba(255,253,247,.95);border-top-color:#e6eafb;box-shadow:0 -6px 18px rgba(120,95,40,.08);}
-  .nav-item{color:#8b93b2;}
-  .nav-item.on{color:#5b5be0;background:rgba(169,132,58,.12);}
+  .pg-title{color:#3a2f1d;}
+  .pg-sub{color:#8d8271;}
+  .pg-card{background:var(--card);border:1px solid #f0e7d6;box-shadow:0 10px 22px rgba(120,95,40,.08);}
+  .pg-card h3{color:#3a2f1d;}
+  .pg-btn{background:linear-gradient(145deg,#a9843a,#8a6516);box-shadow:0 8px 18px rgba(140,105,30,.26);}
+  .pg-btn.orange{background:linear-gradient(145deg,#c7a45c,#a37c2c);box-shadow:0 8px 18px rgba(160,124,44,.24);}
+  .pg-btn.blue{background:linear-gradient(145deg,#b89448,#96701f);box-shadow:0 8px 18px rgba(150,112,31,.24);}
+  .pg-btn.gray{background:#faf6ec;color:#8a6a1f;border:1px solid #e9dfc8;box-shadow:none;}
+  .pg-mini{border-color:#d9c79c;color:#8a6a1f;background:#fffdf7;}
+  .pg-row{border-bottom-color:#f2ebdc;color:#3a2f1d;}
+  .bottom-nav{background:rgba(255,253,247,.95);border-top-color:#ece3d2;box-shadow:0 -6px 18px rgba(120,95,40,.08);}
+  .nav-item{color:#a2947c;}
+  .nav-item.on{color:#8a6a1f;background:rgba(169,132,58,.12);}
 
-  .me-hero{background:linear-gradient(135deg,#5b7dff 0%,#7a6bff 50%,#4f5bd5 100%);box-shadow:0 12px 26px rgba(140,105,30,.30);}
+  .me-hero{background:linear-gradient(135deg,#c9a961 0%,#b08a34 50%,#8a6516 100%);box-shadow:0 12px 26px rgba(140,105,30,.30);}
   .me-tag{background:rgba(255,255,255,.26);}
-  .me-tag.vip{background:#ffffff;color:#5b5be0;}
+  .me-tag.vip{background:#fffdf7;color:#8a6a1f;}
   .me-go{border-color:rgba(255,255,255,.55);}
-  .me-tile{background:#f3f5ff;border:1px solid #e6eafb;}
-  .me-tile .ic{background:#ffffff;box-shadow:0 4px 10px rgba(120,95,40,.10);}
-  .me-tile .tx{color:#3b4167;}
-  .me-row{border-bottom-color:#eaeefb;color:#2f3550;}
-  .me-row .ic{background:#eef1ff;}
-  .me-row .st{color:#7b839c;}
+  .me-tile{background:#faf6ec;border:1px solid #f1e8d6;}
+  .me-tile .ic{background:#fffdf7;box-shadow:0 4px 10px rgba(120,95,40,.10);}
+  .me-tile .tx{color:#5a4a2c;}
+  .me-row{border-bottom-color:#f2ebdc;color:#3a2f1d;}
+  .me-row .ic{background:#faf3e4;}
+  .me-row .st{color:#8d8271;}
 
   /* 弹窗 & 后台也同步成暖色 */
-  .dialog{background:#ffffff;box-shadow:0 30px 70px rgba(70,55,20,.26);}
-  .dialog .desc-text{color:#2f3550;}
-  .dialog .note-text{color:#7b839c;}
-  .dialog .close-btn{background:#5b5be0;}
+  .dialog{background:#fffdf7;box-shadow:0 30px 70px rgba(70,55,20,.26);}
+  .dialog .desc-text{color:#3a2f1d;}
+  .dialog .note-text{color:#8d8271;}
+  .dialog .close-btn{background:#8a6a1f;}
 
+/* 托管：客户卡 + 后台台账 */
+.host-card{background:#fffdf7;border-radius:16px;padding:14px 14px 10px;border:1px solid #f0e7d6;}
+.host-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0;font-size:13px;border-bottom:1px dashed #f2ebdc;}
+.host-row span{color:#8d8271;flex-shrink:0;}
+.host-row b{color:#3a2f1d;font-weight:600;text-align:right;}
+.host-state{margin-top:10px;text-align:center;padding:8px;border-radius:12px;font-size:13.5px;font-weight:700;}
+.host-state.ok{background:#e6f7ef;color:#00875a;}
+.host-state.warn{background:#fff4e5;color:#c76a00;}
+.host-state.bad{background:#ffe8ec;color:#c2185b;}
+.host-led{background:#fffdf7;border-radius:14px;padding:10px 12px;margin-bottom:8px;border:1px solid #f1e8d6;box-shadow:0 4px 12px rgba(120,95,40,.06);}
+.host-led.warn{border-color:#ffd8a8;background:#fffaf2;}
+.host-led.bad{border-color:#ffc7d4;background:#fff7f9;}
+.hl-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;}
+.hl-top b{font-size:14px;color:#3a2f1d;}
+.hl-badge{font-size:11.5px;padding:2px 9px;border-radius:999px;font-weight:600;}
+.hl-badge.ok{background:#e6f7ef;color:#00875a;}
+.hl-badge.warn{background:#fff4e5;color:#c76a00;}
+.hl-badge.bad{background:#ffe8ec;color:#c2185b;}
+.hl-meta{font-size:12px;color:#8d8271;line-height:1.7;}
+.hl-btns{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;}
 </style>
 </head>
 <body>
@@ -1181,14 +1169,14 @@
       <div class="body">
         <div class="sub-sec">
           <div class="sub-sec-title">全部托管记录</div>
-          <div class="sub-sec-hint">客户拿卡密 + QQ 激活后，这里会自动出现记录；到期前 3 天标橙，过期标红。可续费、改到期、解绑作废。</div>
+          <div class="sub-sec-hint">客户用卡密 + QQ 激活后这里自动出现记录；到期前 3 天标橙，过期标红。可续费、改到期、解绑作废。</div>
           <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0 12px;">
             <button type="button" class="ec-mini" style="padding:8px 2px;font-size:12px;" onclick="hostFilter='all';renderHostLedger()">全部</button>
             <button type="button" class="ec-mini" style="padding:8px 2px;font-size:12px;" onclick="hostFilter='soon';renderHostLedger()">⏰ 快到期</button>
             <button type="button" class="ec-mini" style="padding:8px 2px;font-size:12px;" onclick="hostFilter='exp';renderHostLedger()">❌ 已到期</button>
             <button type="button" class="ec-mini" style="padding:8px 2px;font-size:12px;" onclick="loadHostLedger()">🔄 刷新</button>
           </div>
-          <div id="hostStat" style="font-size:12.5px;color:#8a7d63;margin-bottom:8px;"></div>
+          <div id="hostStat" style="font-size:12.5px;color:#8d8271;margin-bottom:8px;"></div>
           <div id="hostList"></div>
         </div>
       </div>
@@ -1386,14 +1374,14 @@
       <h3>🛡️ 我的托管</h3>
       <div class="dialog-body">
         <div id="hostForm">
-          <label style="display:block;font-size:12px;color:#86909c;margin:2px 0 6px;">输入你的卡密（或直接填 QQ 号）</label>
-          <input id="hostKey" style="width:100%;height:44px;border:1px solid #e5e8f0;border-radius:12px;padding:0 12px;font-size:14px;box-sizing:border-box;background:#fff;" placeholder="卡密 / QQ号" autocomplete="off">
+          <label style="display:block;font-size:12px;color:#8d8271;margin:2px 0 6px;">输入你的卡密（或直接填 QQ 号）</label>
+          <input id="hostKey" style="width:100%;height:44px;border:1px solid #e5e2d5;border-radius:12px;padding:0 12px;font-size:14px;box-sizing:border-box;background:#fff;" placeholder="卡密 / QQ号" autocomplete="off">
           <div id="hostMsg" style="font-size:12.5px;color:#f53f3f;margin-top:8px;min-height:16px;"></div>
-          <button type="button" class="close-btn" style="margin-top:6px;background:linear-gradient(135deg,#6b7cff,#8b6bff);" onclick="hostQuery()">查询托管状态</button>
+          <button type="button" class="close-btn" style="margin-top:6px;" onclick="hostQuery()">查询托管状态</button>
         </div>
         <div id="hostResult" style="display:none;"></div>
       </div>
-      <button class="close-btn" style="background:#f2f4f8;color:#4e5969;" onclick="closeHosting()">关闭</button>
+      <button class="close-btn" style="background:#faf6ec;color:#8a6a1f;" onclick="closeHosting()">关闭</button>
     </div>
   </div>
 
@@ -2679,7 +2667,7 @@ function delPayQr(i){
 }
 /* ===== 我的托管（客户查询） ===== */
 function openHosting(){
-  if(el("hostForm")){ el("hostForm").style.display = "block"; }
+  if(el("hostForm")) el("hostForm").style.display = "block";
   if(el("hostResult")){ el("hostResult").style.display = "none"; el("hostResult").innerHTML = ""; }
   if(el("hostKey")) el("hostKey").value = "";
   if(el("hostMsg")) el("hostMsg").textContent = "";
@@ -2742,7 +2730,7 @@ function hostQuery(){
           + '<div class="host-row"><span>到期时间</span><b>' + (e.forever ? "永久有效" : hostFmt(e.exp)) + '</b></div>'
           + '<div class="host-row"><span>剩余</span><b>' + st.left + '</b></div>'
           + '<div class="host-state ' + st.cls + '">' + (st.cls === "ok" ? "✅ " : (st.cls === "warn" ? "⏰ " : "❌ ")) + st.txt + '</div>'
-          + '<div style="font-size:12px;color:#98a0b3;line-height:1.7;margin-top:10px;">到期前 3 天会有提示，续费后剩余天数会自动累加。</div>'
+          + '<div style="font-size:12px;color:#8d8271;line-height:1.7;margin-top:10px;">到期前 3 天会有提示，续费后剩余天数会自动累加。</div>'
           + '</div>';
       }
     })
@@ -7008,30 +6996,5 @@ _loadClick();
 renderHome();
 syncBotFab();
 </script>
-<style id="glassSkin">
-/* ===== 前台磨砂轻奢皮（紫蓝渐变 + 玻璃卡 + Q弹） ===== */
-body{background:linear-gradient(160deg,#eff2ff 0%,#e8edfa 45%,#f3ecff 100%)!important;}
-.phone{background:linear-gradient(165deg,#f2f5ff 0%,#e7ecfc 40%,#f5edff 100%)!important;border-color:rgba(208,216,245,.9)!important;box-shadow:0 26px 60px rgba(88,100,170,.16)!important;}
-.page:not(#viewAdmin) .pg-card, .menu{
-  background:rgba(255,255,255,.72)!important;
-  -webkit-backdrop-filter:blur(18px) saturate(170%); backdrop-filter:blur(18px) saturate(170%);
-  border:1px solid rgba(255,255,255,.85)!important; border-radius:22px!important;
-  box-shadow:0 12px 30px rgba(92,106,180,.13)!important;
-}
-.item{
-  background:rgba(255,255,255,.82)!important; border:1px solid rgba(255,255,255,.9)!important;
-  border-radius:22px!important; box-shadow:0 8px 20px rgba(92,106,180,.10)!important;
-  -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
-}
-.item:active{background:rgba(255,255,255,.95)!important;}
-.dialog{background:rgba(255,255,255,.97)!important;}
-.warn-btn,.pop-nav-btn{border-radius:16px!important;}
-.me-hero{background:linear-gradient(135deg,#5b7dff 0%,#7a6bff 46%,#6bb4ff 100%)!important;color:#fff!important;box-shadow:0 14px 30px rgba(91,125,255,.30)!important;}
-.me-hero .me-tag.vip{background:#fff!important;color:#5b5be0!important;}
-.bottom-nav{background:rgba(255,255,255,.9)!important;border-top:1px solid rgba(222,228,248,.9)!important;box-shadow:0 -6px 18px rgba(92,106,180,.10)!important;}
-.nav-item.on{background:rgba(107,124,255,.12)!important;color:#5b5be0!important;}
-.page:not(#viewAdmin) .pg-card h3{color:#3a3f5c!important;}
-.page:not(#viewAdmin) .pg-card .tip{color:#7c849c!important;}
-</style>
 </body>
 </html>
