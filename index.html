@@ -3761,7 +3761,43 @@ function renderCardsOfEntry(k){
       + '<button type="button" class="ec-mini ec-del" onclick="delCard(&#39;' + c.code + '&#39;)">删</button>'
       + '</div>';
   });
+  var sl = (data.sold || []).filter(function(c){ return c.forKey === k; });
+  if(sl.length){
+    html += '<div class="ec-sec-t" style="margin-top:12px;">🧾 已售记录（可撤销）</div>';
+    sl.forEach(function(c){
+      var when = new Date(Number(c.soldAt || c.created || Date.now())).toLocaleString();
+      html += '<div class="ec-card">'
+        + '<span class="ec-tag" style="background:#ffe8ec;color:#e5455f;">已售</span>'
+        + '<span class="ec-code">' + c.code + '</span>'
+        + '<span class="ec-meta">' + ((c.account || "") ? ("账号 " + c.account + " · ") : "") + (c.orderNo ? ("订单 " + c.orderNo + " · ") : "") + when + '</span>'
+        + '<button type="button" class="ec-mini" onclick="copyOneCard(&#39;' + c.code + '&#39;)">复制</button>'
+        + '<button type="button" class="ec-mini ec-del" onclick="delSold(&#39;' + (c.orderId || c.code) + '&#39;)">🗑 删除</button>'
+        + '</div>';
+    });
+  }
   return html;
+}
+function delSold(id){
+  if(!confirm("删除这条已售记录？\n删除后该买家会失去这张卡的权限，这张卡会退回卡池，可以重新卖给别人。")) return;
+  if(typeof cloudMutate !== "function"){ alert("需要联网才能操作"); return; }
+  cloudMutate(function(dd){
+    dd.sold = dd.sold || []; dd.cards = dd.cards || [];
+    var hit = dd.sold.filter(function(c){ return String(c.orderId || "") === String(id) || c.code === id; })[0];
+    if(!hit) return { err: "云端找不到这条记录（可能已删）" };
+    dd.sold = dd.sold.filter(function(c){ return c !== hit; });
+    var back = {
+      code: hit.code, forKey: hit.forKey, type: hit.type || "", days: hit.days || 0,
+      maxUse: 1, used: 0, expireAt: hit.expireAt || 0, disabled: false,
+      created: hit.created || Date.now(), pick: hit.pick || ""
+    };
+    if(!dd.cards.some(function(c){ return c.code === back.code; })) dd.cards.push(back);
+    (dd.orders || []).forEach(function(o){ if(o.id === hit.orderId){ o.status = "cancel"; } });
+    return { ok: hit.code };
+  }).then(function(res){
+    data.sold = (data.sold || []).filter(function(c){ return String(c.orderId || "") !== String(id) && c.code !== id; });
+    renderEntryCards(); if(typeof renderCardList === "function") renderCardList();
+    alert("✅ 已删除这条已售记录，卡 " + res.ok + " 已退回卡池");
+  }).catch(function(e){ alert("删除失败：" + (e.message || "请检查网络")); });
 }
 function editPick(code){
   var c = (data.cards || []).filter(function(x){ return x.code === code; })[0];
@@ -3999,6 +4035,13 @@ function ensureHub(){
     data.hub = HUB_DEF.map(function(h){ return {key:h.key, name:h.name, ic:h.ic, act:h.act, on:true, url:""}; });
   }
   data.hub = data.hub.filter(function(h){ return h.key !== "engines"; });
+  var KACT = {rank:"rank",chat:"chat",gomoku:"gomoku",chess:"chess",dy:"dy",
+              landlord:"landlord",snake:"snake",mahjong:"mahjong",
+              qqhome:"qqhome",qqmusic:"qqmusic",engines:"engines"};
+  data.hub.forEach(function(h){
+    var want = KACT[h.key];
+    if(want && !h.url && h.act !== want){ h.act = want; }
+  });
   if(!data.hub.some(function(h){ return h.key === "rank"; })){
     data.hub.unshift({key:"rank", name:"排行榜", ic:"🏆", act:"rank", on:true, url:""});
   }
