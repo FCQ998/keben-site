@@ -205,6 +205,29 @@
   .g-status{flex-shrink:0;padding:6px 14px 4px;text-align:center;font-size:13px;color:#6b5b3a;}
   .game-bar{flex-shrink:0;display:flex;gap:10px;padding:0 12px 14px;}
   .gb{flex:1;height:44px;border-radius:13px;border:1px solid #ecdfc2;background:#fffdf7;color:#8a6a1f;font-size:14px;font-weight:600;cursor:pointer;}
+  /* ==== 新游戏通用样式 ==== */
+  .ll-wrap{flex:1;min-height:0;display:flex;flex-direction:column;padding:8px 10px;gap:6px;}
+  .ll-airow{display:flex;gap:8px;}
+  .ll-ai{flex:1;background:#fffdf7;border:1px solid #ece1c9;border-radius:12px;padding:8px 10px;font-size:12px;color:#5c4a26;display:flex;justify-content:space-between;align-items:center;}
+  .ll-ai b{font-size:12.5px;}
+  .ll-ai span{background:#f4ead3;color:#8a6a1f;border-radius:9px;padding:2px 8px;font-weight:700;}
+  .ll-center{flex:1;display:flex;align-items:center;justify-content:center;min-height:60px;}
+  .ll-last{font-size:13px;color:#8a6a1f;background:#fffdf7;border:1px dashed #e3d3b3;border-radius:12px;padding:10px 14px;text-align:center;max-width:100%;line-height:1.7;}
+  .ll-hand{display:flex;flex-wrap:wrap;gap:4px;overflow-y:auto;padding:6px 2px 2px;min-height:88px;max-height:170px;align-content:flex-start;}
+  .ll-card{flex:0 0 auto;width:38px;height:54px;border-radius:8px;background:#fff;border:1px solid #e2d6bf;box-shadow:0 3px 8px rgba(120,95,40,.12);display:flex;flex-direction:column;justify-content:space-between;padding:4px 5px;font-size:13px;font-weight:700;cursor:pointer;transition:transform .12s,box-shadow .12s;}
+  .ll-card.red{color:#c0392b;}
+  .ll-card .v{font-size:12.5px;line-height:1;}
+  .ll-card.sel{transform:translateY(-10px);border-color:#8a6a1f;box-shadow:0 8px 16px rgba(140,105,30,.3);}
+  .ll-card .s{font-size:10px;opacity:.8;align-self:flex-end;}
+  .dpad{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:10px;padding:6px 0 8px;}
+  .dpad-mid{display:flex;gap:10px;}
+  .dp{width:52px;height:42px;border-radius:12px;border:1px solid #ecdfc2;background:#fffdf7;color:#8a6a1f;font-size:16px;font-weight:700;}
+  .mj-wrap{flex:1;min-height:0;display:flex;flex-direction:column;padding:10px;gap:8px;}
+  .mj-info{font-size:12.5px;color:#8a6a1f;background:#fffdf7;border:1px solid #ece1c9;border-radius:10px;padding:7px 10px;text-align:center;}
+  .mj-hand{flex:1;display:flex;flex-wrap:wrap;gap:5px;align-content:center;overflow-y:auto;padding:4px;}
+  .mj-tile{width:38px;height:52px;border-radius:7px;background:linear-gradient(#fffdf7,#f6ecd7);border:1px solid #e2d6bf;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#3a2f1d;cursor:pointer;box-shadow:0 2px 6px rgba(120,95,40,.1);}
+  .mj-tile .t{font-size:10px;color:#8a6a1f;}
+  .mj-tile.pair{background:linear-gradient(#fff,#ffe9a8);}
   .gb.primary{background:linear-gradient(145deg,#a9843a,#8a6516);color:#fff;border:none;box-shadow:0 8px 18px rgba(140,105,30,.24);}
   .gb:active{transform:scale(.97);}
   .gb.mid{background:#fff;border-color:#e2cfa2;color:#5a4a2a;}
@@ -629,6 +652,11 @@
       </div>
       <div class="board-wrap"><canvas id="chessCv"></canvas></div>
       <div class="g-status" id="chessTip">你执红，先手</div>
+      <div class="cheat-bar">
+        <button class="gb primary" onclick="chessCheatWin()">🏆 一键吃将</button>
+        <button class="gb" id="chessWaterBtn" onclick="chessCheatWater()">💧 放水：关</button>
+        <button class="gb" onclick="chessCheatUndo()">↩ 悔棋</button>
+      </div>
       <div class="game-bar">
         <button class="gb" id="chessPauseBtn" onclick="toggleChessPause()">⏸ 停止</button>
         <button class="gb mid" onclick="closeSub()">‹ 返回</button>
@@ -653,6 +681,87 @@
         <button class="dy-back" onclick="closeDyPlayer();closeSub();">‹ 返回</button>
       </div>
       <audio id="dyAudio" loop preload="auto"></audio>
+    </div>
+
+    <!-- 斗地主 -->
+    <div class="subpage" id="paneLandlord">
+      <div class="chat-top">
+        <button class="back" onclick="closeSub()">‹</button>
+        <div class="nm" style="flex:1;">斗地主</div>
+        <button class="engbtn" onclick="llRestart()">重新开局</button>
+      </div>
+      <div class="ll-wrap">
+        <div class="ll-airow">
+          <div class="ll-ai" id="llAi1"><b>农民 A</b><span>17</span></div>
+          <div class="ll-ai" id="llAi2"><b>农民 B</b><span>17</span></div>
+        </div>
+        <div class="ll-center"><div class="ll-last" id="llLast">等你出牌</div></div>
+        <div class="ll-hand" id="llHand"></div>
+      </div>
+      <div class="g-status" id="llTip">你是地主（20 张），先出牌</div>
+      <div class="cheat-bar">
+        <button class="gb primary" onclick="llCheatWin()">🏆 一键赢</button>
+        <button class="gb" onclick="llCheatDeck()">🎁 发好牌</button>
+        <button class="gb" id="llWaterBtn" onclick="llCheatWater()">💧 放水：关</button>
+      </div>
+      <div class="game-bar">
+        <button class="gb" id="llPassBtn" onclick="llPass()">🛑 不要</button>
+        <button class="gb mid" onclick="closeSub()">‹ 返回</button>
+        <button class="gb primary" onclick="llPlay()">🃏 出牌</button>
+      </div>
+    </div>
+
+    <!-- 贪吃蛇 -->
+    <div class="subpage" id="paneSnake">
+      <div class="chat-top">
+        <button class="back" onclick="closeSub()">‹</button>
+        <div class="nm" style="flex:1;">贪吃蛇</div>
+        <button class="engbtn" onclick="snakeReset()">重新开局</button>
+      </div>
+      <div class="board-wrap"><canvas id="snakeCv"></canvas></div>
+      <div class="g-status" id="snakeTip">长度 3 · 分数 0</div>
+      <div class="cheat-bar">
+        <button class="gb primary" onclick="snakeCheatWin()">🏆 一键长满</button>
+        <button class="gb" id="snakeImmBtn" onclick="snakeToggleImmortal()">💀 不死：关</button>
+        <button class="gb" id="snakeAutoBtn" onclick="snakeToggleAuto()">🤖 自动吃：关</button>
+      </div>
+      <div class="dpad">
+        <button class="dp" onclick="snakeTurn(0,-1)">▲</button>
+        <div class="dpad-mid">
+          <button class="dp" onclick="snakeTurn(-1,0)">◀</button>
+          <button class="dp" onclick="snakeTurn(1,0)">▶</button>
+        </div>
+        <button class="dp" onclick="snakeTurn(0,1)">▼</button>
+      </div>
+      <div class="game-bar">
+        <button class="gb" id="snakePauseBtn" onclick="snakePause()">⏸ 停止</button>
+        <button class="gb mid" onclick="closeSub()">‹ 返回</button>
+        <button class="gb primary" onclick="snakeReset()">🔄 重新开始</button>
+      </div>
+    </div>
+
+    <!-- 麻将 -->
+    <div class="subpage" id="paneMahjong">
+      <div class="chat-top">
+        <button class="back" onclick="closeSub()">‹</button>
+        <div class="nm" style="flex:1;">麻将 · 单机练习</div>
+        <button class="engbtn" onclick="mjRestart()">重新开局</button>
+      </div>
+      <div class="mj-wrap">
+        <div class="mj-info" id="mjInfo">牌山剩余 55 张</div>
+        <div class="mj-hand" id="mjHand"></div>
+      </div>
+      <div class="g-status" id="mjTip">点一张牌打出去</div>
+      <div class="cheat-bar">
+        <button class="gb primary" onclick="mjCheatWin()">🏆 一键胡</button>
+        <button class="gb" onclick="mjCheatHint()">👁 听牌提示</button>
+        <button class="gb" onclick="mjCheatRedraw()">🔄 换一手</button>
+      </div>
+      <div class="game-bar">
+        <button class="gb" onclick="mjDraw()">🀄 摸一张</button>
+        <button class="gb mid" onclick="closeSub()">‹ 返回</button>
+        <button class="gb primary" onclick="mjRestart()">🔄 重新开始</button>
+      </div>
     </div>
 
     <div class="subpage" id="paneMusic">
@@ -3610,6 +3719,9 @@ var HUB_DEF = [
   {key:"chess",   name:"象棋",    ic:"♟️", act:"chess"},
   {key:"dy",      name:"抖音视频", ic:"🎬", act:"dy"},
   {key:"engines", name:"AI人机",  ic:"🤖", act:"engines"},
+  {key:"landlord",name:"斗地主",  ic:"🃏", act:"landlord"},
+  {key:"snake",   name:"贪吃蛇",  ic:"🐍", act:"snake"},
+  {key:"mahjong", name:"麻将",    ic:"🀄", act:"mahjong"},
   {key:"qqhome",  name:"QQ主页",  ic:"🐧", act:"qqhome"},
   {key:"qqmusic", name:"QQ音乐",  ic:"🎵", act:"qqmusic"}
 ];
@@ -3618,6 +3730,12 @@ function ensureHub(){
     data.hub = HUB_DEF.map(function(h){ return {key:h.key, name:h.name, ic:h.ic, act:h.act, on:true, url:""}; });
   }
   data.hub = data.hub.filter(function(h){ return h.key !== "engines"; });
+  ["landlord","snake","mahjong"].forEach(function(k){
+    if(!data.hub.some(function(h){ return h.key === k; })){
+      var def = HUB_DEF.filter(function(h){ return h.key === k; })[0];
+      if(def) data.hub.push({key:def.key, name:def.name, ic:def.ic, act:def.act, on:true, url:""});
+    }
+  });
   if(!data.hub.some(function(h){ return h.key === "qqhome"; })){
     data.hub.push({key:"qqhome", name:"QQ主页", ic:"🐧", act:"qqhome", on:true, url:""});
   }
@@ -3681,19 +3799,23 @@ function hubGo(act, url){
   else if(act === "gomoku"){ showPane("paneGomoku"); initGomoku(); }
   else if(act === "chess"){ showPane("paneChess"); initChess(); }
   else if(act === "dy"){ showPane("paneDouyin"); renderDyList(); dyShuffle(); dyPlayAt(0); bindDySwipe(); }
+  else if(act === "landlord"){ showPane("paneLandlord"); llRestart(false); }
+  else if(act === "snake"){ showPane("paneSnake"); snakeReset(); }
+  else if(act === "mahjong"){ showPane("paneMahjong"); mjRestart(); }
   else if(act === "qqhome"){ qqHomeOpen(); }
   else if(act === "qqmusic"){ musicOpen(); }
   else if(act === "engines") openEngines();
   else if(act === "link" && url){ window.open(url, "_blank"); }
 }
 function showPane(id){
-  ["paneChat","paneGomoku","paneChess","paneDouyin","paneMusic"].forEach(function(p){
+  ["paneChat","paneGomoku","paneChess","paneDouyin","paneMusic","paneLandlord","paneSnake","paneMahjong"].forEach(function(p){
     if(el(p)) el(p).classList.toggle("show", p === id);
   });
 }
 function closeSub(){
-  ["paneChat","paneGomoku","paneChess","paneDouyin","paneMusic"].forEach(function(p){ if(el(p)) el(p).classList.remove("show"); });
+  ["paneChat","paneGomoku","paneChess","paneDouyin","paneMusic","paneLandlord","paneSnake","paneMahjong"].forEach(function(p){ if(el(p)) el(p).classList.remove("show"); });
   closeDyPlayer();
+  if(snTimer){ clearInterval(snTimer); snTimer = null; }
 }
 
 /* ===== 五子棋 ===== */
@@ -4111,6 +4233,8 @@ function chessClick(e){
       cBoard[cSel[1]][cSel[0]] = null;
       if(eaten === "k"){ cOver = true; setChessTip("🎉 你赢了！吃掉对方老将"); cSel=null; cDots=[]; drawChess(); return; }
       cSel = null; cDots = [];
+      cHist.push(cBoard.map(function(row){ return row.slice(); }));
+      if(cHist.length > 20) cHist.shift();
       cTurn = 2; setChessTip("AI 思考中…"); drawChess();
       setTimeout(function(){ if(!cPaused) chessAI(); }, 380);
       return;
@@ -4140,7 +4264,7 @@ function chessAI(){
   }
   if(!all.length){ setChessTip("AI 无路可走，你赢了"); cOver = true; return; }
   all.sort(function(a,b){ return b.s - a.s; });
-  var mv = all[0];
+  var mv = (cWater && Math.random() < 0.65) ? all[Math.floor(Math.random()*all.length)] : all[0];
   var pc = cBoard[mv.from[1]][mv.from[0]];
   var capped = cBoard[mv.to[1]][mv.to[0]];
   cBoard[mv.to[1]][mv.to[0]] = pc;
@@ -4149,6 +4273,487 @@ function chessAI(){
   cTurn = 1; setChessTip("轮到你走棋"); drawChess();
 }
 function restartChess(){ initChess(); }
+var cWater = false;
+function chessCheatWater(){
+  cWater = !cWater;
+  if(el("chessWaterBtn")) el("chessWaterBtn").textContent = "💧 放水：" + (cWater ? "开" : "关");
+  setChessTip(cWater ? "作弊已开：AI 会乱走棋" : "放水已关，AI 认真了");
+}
+function chessCheatWin(){
+  if(cOver){ setChessTip("这局已经结束了，点「重新开始」"); return; }
+  for(var y=0;y<10;y++) for(var x=0;x<9;x++){ if(cBoard[y][x] === "k"){ cBoard[y][x] = null; } }
+  cOver = true; cSel = null; cDots = [];
+  drawChess();
+  setChessTip("🏆 作弊成功：老将已被移除，你赢了");
+}
+var cHist = [];
+function chessCheatUndo(){
+  if(!cHist.length){ setChessTip("没得悔了"); return; }
+  var snap = cHist.pop();
+  cBoard = snap.map(function(row){ return row.slice(); });
+  cOver = false; cSel = null; cDots = []; cTurn = 1;
+  drawChess();
+  setChessTip("已悔棋，轮到你走");
+}
+
+/* ===== 贪吃蛇 ===== */
+var SN_N = 18, SN_CELL = 18, SN_SIZE = 18*18;
+var snBody = [], snDir = [1,0], snNext = [1,0], snFood = null, snTimer = null,
+    snScore = 0, snImmortal = false, snAuto = false, snPaused = false, snDead = false;
+function snakeSetup(){
+  var cv = el("snakeCv"); if(!cv) return null;
+  var wrap = cv.parentNode;
+  var side = Math.max(240, Math.min(Math.min(wrap.clientWidth - 8, wrap.clientHeight - 8, 360), 420));
+  SN_CELL = Math.floor(side / SN_N);
+  var size = SN_CELL * SN_N;
+  var dpr = window.devicePixelRatio || 1;
+  cv.width = size*dpr; cv.height = size*dpr;
+  cv.style.width = size+"px"; cv.style.height = size+"px";
+  var ctx = cv.getContext("2d"); ctx.setTransform(dpr,0,0,dpr,0,0);
+  return {ctx:ctx, size:size};
+}
+function snakeReset(){
+  if(snTimer){ clearInterval(snTimer); snTimer = null; }
+  snBody = [];
+  var cx = 4, cy = Math.floor(SN_N/2);
+  for(var i=0;i<3;i++) snBody.push([cx-i, cy]);
+  snDir = [1,0]; snNext = [1,0];
+  snScore = 0; snDead = false; snPaused = false;
+  if(el("snakePauseBtn")) el("snakePauseBtn").textContent = "⏸ 停止";
+  snFood = snakeNewFood();
+  snakeDraw(); snakeTip();
+  snTimer = setInterval(snakeStep, 135);
+}
+function snakeTip(){
+  var t = "长度 " + snBody.length + " · 分数 " + snScore;
+  if(snDead) t += " · 撞了，点「重新开始」";
+  if(snPaused) t += " · 已暂停";
+  if(el("snakeTip")) el("snakeTip").textContent = t;
+}
+function snakeNewFood(){
+  for(var k=0;k<200;k++){
+    var x = Math.floor(Math.random()*SN_N), y = Math.floor(Math.random()*SN_N);
+    if(!snBody.some(function(b){ return b[0]===x && b[1]===y; })) return [x,y];
+  }
+  return [1,1];
+}
+function snakeDraw(){
+  var st = snakeSetup(); if(!st) return;
+  var ctx = st.ctx, size = st.size, c = SN_CELL;
+  ctx.fillStyle = "#f2dfb8"; ctx.fillRect(0,0,size,size);
+  ctx.strokeStyle = "rgba(176,138,76,.16)"; ctx.lineWidth = 1;
+  for(var i=1;i<SN_N;i++){
+    ctx.beginPath(); ctx.moveTo(i*c,0); ctx.lineTo(i*c,size); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0,i*c); ctx.lineTo(size,i*c); ctx.stroke();
+  }
+  if(snFood){
+    ctx.fillStyle = "#e0413a";
+    ctx.beginPath(); ctx.arc(snFood[0]*c+c/2, snFood[1]*c+c/2, c*0.32, 0, 7); ctx.fill();
+  }
+  snBody.forEach(function(b,i){
+    var r = c*0.42;
+    ctx.fillStyle = i===0 ? "#4a3a18" : "#8a6a1f";
+    ctx.beginPath();
+    ctx.arc(b[0]*c+c/2, b[1]*c+c/2, r, 0, 7); ctx.fill();
+    if(i===0){
+      ctx.fillStyle = "#fff";
+      ctx.beginPath(); ctx.arc(b[0]*c+c/2-3, b[1]*c+c/2-2, 2, 0, 7); ctx.fill();
+      ctx.beginPath(); ctx.arc(b[0]*c+c/2+3, b[1]*c+c/2-2, 2, 0, 7); ctx.fill();
+    }
+  });
+}
+function snakeStep(){
+  if(snPaused || snDead || !el("paneSnake") || !el("paneSnake").classList.contains("show")) return;
+  if(snAuto) snakeAutoDir();
+  snDir = snNext.slice();
+  var head = [snBody[0][0] + snDir[0], snBody[0][1] + snDir[1]];
+  var hitWall = head[0]<0 || head[1]<0 || head[0]>=SN_N || head[1]>=SN_N;
+  if(hitWall && !snImmortal){ snDead = true; clearInterval(snTimer); snTimer=null; snakeDraw(); snakeTip(); return; }
+  if(hitWall && snImmortal){ head[0] = (head[0]+SN_N)%SN_N; head[1] = (head[1]+SN_N)%SN_N; }
+  var hitSelf = snBody.slice(0, snBody.length-1).some(function(b){ return b[0]===head[0] && b[1]===head[1]; });
+  if(hitSelf && !snImmortal){ snDead = true; clearInterval(snTimer); snTimer=null; snakeDraw(); snakeTip(); return; }
+  snBody.unshift(head);
+  if(snFood && head[0]===snFood[0] && head[1]===snFood[1]){
+    snScore += 10; snFood = snakeNewFood();
+    if(snBody.length >= SN_N*SN_N - 1){ snakeWin("🎉 满屏通关！"); return; }
+  } else {
+    snBody.pop();
+  }
+  snakeDraw(); snakeTip();
+}
+function snakeAutoDir(){
+  var fx = snFood[0], fy = snFood[1], hx = snBody[0][0], hy = snBody[0][1];
+  var opts = [];
+  if(fx>hx) opts.push([1,0]); if(fx<hx) opts.push([-1,0]);
+  if(fy>hy) opts.push([0,1]); if(fy<hy) opts.push([0,-1]);
+  var safe = opts.filter(function(d){
+    var nx = hx + d[0], ny = hy + d[1];
+    if(!snImmortal && (nx<0||ny<0||nx>=SN_N||ny>=SN_N)) return false;
+    return !snBody.some(function(b){ return b[0]===nx && b[1]===ny; });
+  });
+  if(safe.length) snNext = safe[0];
+  else {
+    var all = [[1,0],[-1,0],[0,1],[0,-1]].filter(function(d){
+      var nx = hx + d[0], ny = hy + d[1];
+      if(!snImmortal && (nx<0||ny<0||nx>=SN_N||ny>=SN_N)) return false;
+      return !snBody.some(function(b){ return b[0]===nx && b[1]===ny; });
+    });
+    if(all.length) snNext = all[0];
+  }
+}
+function snakeTurn(dx,dy){
+  if(snDead){
+    snDead = false; snakeReset(); return;
+  }
+  if(snDir[0] === -dx && snDir[1] === -dy) return;
+  if(dx === snDir[0] && dy === snDir[1]) return;
+  snNext = [dx,dy];
+}
+function snakePause(){
+  if(snDead) return;
+  snPaused = !snPaused;
+  if(el("snakePauseBtn")) el("snakePauseBtn").textContent = snPaused ? "▶ 继续" : "⏸ 停止";
+  snakeTip();
+}
+function snakeToggleImmortal(){
+  snImmortal = !snImmortal;
+  if(el("snakeImmBtn")) el("snakeImmBtn").textContent = "💀 不死：" + (snImmortal ? "开" : "关");
+  snakeTip();
+}
+function snakeToggleAuto(){
+  snAuto = !snAuto;
+  if(el("snakeAutoBtn")) el("snakeAutoBtn").textContent = "🤖 自动吃：" + (snAuto ? "开" : "关");
+  snakeTip();
+}
+function snakeWin(msg){
+  snDead = true; if(snTimer){ clearInterval(snTimer); snTimer = null; }
+  snakeDraw();
+  if(el("snakeTip")) el("snakeTip").textContent = msg + " · 长度 " + snBody.length + " · 分数 " + snScore;
+}
+function snakeCheatWin(){
+  if(snDead){
+    snDead = false; snBody = []; var cx = 4, cy = Math.floor(SN_N/2);
+    for(var i=0;i<3;i++) snBody.push([cx-i, cy]);
+  }
+  snImmortal = true;
+  if(el("snakeImmBtn")) el("snakeImmBtn").textContent = "💀 不死：开";
+  snScore += 500;
+  for(var k=0;k<25;k++){ var nx = (snBody[0][0]+1+k) % SN_N; snBody.push([nx, Math.min(SN_N-1, snBody[0][1] + (k%5)-2)]); }
+  snBody = snBody.slice(0, Math.min(snBody.length, SN_N*SN_N-2));
+  snakeDraw();
+  if(el("snakeTip")) el("snakeTip").textContent = "🏆 作弊成功：蛇已拉到 " + snBody.length + " 节，分数 " + snScore;
+}
+
+/* ===== 斗地主（玩家固定地主） ===== */
+var LL_NAME = {3:"3",4:"4",5:"5",6:"6",7:"7",8:"8",9:"9",10:"10",11:"J",12:"Q",13:"K",14:"A",15:"2",16:"小王",17:"大王"};
+var LL_SUIT = ["♠","♥","♣","♦"];
+var llHand = [], llAiA = [], llAiB = [], llSel = [], llLast = null, llOver = false, llWater = false, llBusy = false;
+function llMakeDeck(){
+  var d = [];
+  for(var v=3; v<=15; v++){ for(var si=0; si<4; si++) d.push({v:v, s:LL_SUIT[si]}); }
+  d.push({v:16, s:"★"}); d.push({v:17, s:"☆"});
+  for(var i=d.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=d[i]; d[i]=d[j]; d[j]=t; }
+  return d;
+}
+function llSort(a){ a.sort(function(x,y){ return y.v - x.v; }); return a; }
+function llRestart(good){
+  var __uid = 0; var idf = function(arr){ arr.forEach(function(c){ c.__id = (__uid++) + ""; }); return arr; };
+  llOver = false; llBusy = false; llLast = null; llSel = []; llWater = false;
+  if(el("llWaterBtn")) el("llWaterBtn").textContent = "💧 放水：关";
+  var d = llMakeDeck();
+  if(good){
+    llHand = [{v:17,s:"☆"},{v:16,s:"★"},{v:15,s:"♠"},{v:15,s:"♥"},{v:15,s:"♣"},{v:14,s:"♠"},{v:13,s:"♠"},{v:12,s:"♠"},{v:11,s:"♠"},{v:10,s:"♠"},
+              {v:9,s:"♥"},{v:8,s:"♥"},{v:7,s:"♥"},{v:6,s:"♥"},{v:5,s:"♥"},{v:4,s:"♣"},{v:3,s:"♣"},{v:3,s:"♦"},{v:3,s:"♥"},{v:9,s:"♣"}];
+    var used = {}; llHand.forEach(function(c){ used[c.v+""+c.s] = 1; });
+    d = d.filter(function(c){ return !used[c.v+""+c.s]; });
+    llAiA = llSort(d.splice(0,17)); llAiB = llSort(d.splice(0,17));
+    if(el("llTip")) el("llTip").textContent = "🎁 好牌已发：双王 + 三个2 + 一条顺子，直接出吧";
+  } else {
+    llHand = llSort(d.splice(0,20)); llAiA = llSort(d.splice(0,17)); llAiB = llSort(d.splice(0,17));
+    if(el("llTip")) el("llTip").textContent = "你是地主（20 张），先出牌";
+  }
+  idf(llHand); idf(llAiA); idf(llAiB);
+  llRender();
+}
+function llRender(){
+  if(el("llAi1")) el("llAi1").innerHTML = "<b>农民 A</b><span>" + llAiA.length + "</span>";
+  if(el("llAi2")) el("llAi2").innerHTML = "<b>农民 B</b><span>" + llAiB.length + "</span>";
+  var box = el("llHand"); if(!box) return;
+  box.innerHTML = "";
+  llHand.forEach(function(c, i){
+    var d = document.createElement("div");
+    d.className = "ll-card" + (c.s === "♥" || c.s === "♦" ? " red" : "") + (llSel.indexOf(i) >= 0 ? " sel" : "");
+    d.innerHTML = "<span>" + LL_NAME[c.v] + "</span><span class='s'>" + c.s + "</span>";
+    d.onclick = function(){
+      var k = llSel.indexOf(i);
+      if(k >= 0) llSel.splice(k,1); else llSel.push(i);
+      llRender();
+    };
+    box.appendChild(d);
+  });
+  var last = el("llLast");
+  if(last) last.textContent = llLast ? (llLast.who + " 出了：" + llLast.text) : "等你出牌";
+}
+function llTypeOf(vals){
+  var n = vals.length;
+  var cnt = {};
+  vals.forEach(function(v){ cnt[v] = (cnt[v]||0)+1; });
+  var keys = Object.keys(cnt).map(Number).sort(function(a,b){ return a-b; });
+  var ones = keys.filter(function(k){ return cnt[k] === 1; });
+  var twos = keys.filter(function(k){ return cnt[k] === 2; });
+  var threes = keys.filter(function(k){ return cnt[k] >= 3; });
+  var fours = keys.filter(function(k){ return cnt[k] === 4; });
+  function straight(need){
+    if(n < need) return null;
+    for(var i=1;i<keys.length;i++){ if(keys[i] - keys[i-1] !== 1) return null; }
+    if(keys[keys.length-1] >= 15) return null;
+    return keys[0];
+  }
+  if(n === 1) return {t:"single", len:1, v:vals[0]};
+  if(n === 2){
+    if(cnt[16] === 1 && cnt[17] === 1) return {t:"rocket", len:2, v:100};
+    if(twos.length === 1) return {t:"pair", len:2, v:twos[0]};
+    return null;
+  }
+  if(n === 3 && threes.length === 1) return {t:"triple", len:3, v:threes[0]};
+  if(n === 4){
+    if(fours.length === 1) return {t:"bomb", len:4, v:fours[0]};
+    if(threes.length === 1 && ones.length === 1) return {t:"triple1", len:4, v:threes[0]};
+    return null;
+  }
+  if(n === 5){
+    if(threes.length === 1 && twos.length === 1) return {t:"triple2", len:5, v:threes[0]};
+    var st = straight(5);
+    if(st !== null && keys.length === 5) return {t:"straight", len:5, v:st};
+    return null;
+  }
+  if(n >= 5 && keys.length === n){
+    var st2 = straight(n);
+    if(st2 !== null) return {t:"straight", len:n, v:st2};
+  }
+  if(n >= 6 && n % 2 === 0 && twos.length === n/2 && keys.length === n/2){
+    for(var j=1;j<keys.length;j++){ if(keys[j] - keys[j-1] !== 1) return null; }
+    if(keys[keys.length-1] >= 15) return null;
+    return {t:"pairchain", len:n, v:keys[0]};
+  }
+  return null;
+}
+function llBeats(a, b){
+  if(!b) return true;
+  if(a.t === "rocket") return true;
+  if(b.t === "rocket") return false;
+  if(a.t === "bomb" && b.t !== "bomb") return true;
+  if(b.t === "bomb" && a.t !== "bomb") return false;
+  if(a.t !== b.t) return false;
+  if(a.len !== b.len) return false;
+  return a.v > b.v;
+}
+function llBeat(a, b){ return a ? a.t + "" : ""; }
+function llPlay(){
+  if(llOver || llBusy) return;
+  var cards = llSel.map(function(i){ return llHand[i]; });
+  if(!cards.length){ if(el("llTip")) el("llTip").textContent = "先点几张牌再出"; return; }
+  var ty = llTypeOf(cards.map(function(c){ return c.v; }).sort(function(a,b){ return a-b; }));
+  if(!ty){ if(el("llTip")) el("llTip").textContent = "这牌型不合法（可出单张/对子/三张/顺子/连对/炸弹/王炸）"; return; }
+  if(!llBeats(ty, llLast && llLast.ty)){ if(el("llTip")) el("llTip").textContent = "管不上上家的牌"; return; }
+  var text = cards.map(function(c){ return LL_NAME[c.v]; }).join(" ");
+  llHand = llHand.filter(function(c, i){ return llSel.indexOf(i) < 0; });
+  llSel = [];
+  llLast = {ty:ty, text:text, who:"你"};
+  llRender();
+  if(!llHand.length){ llOver = true; if(el("llTip")) el("llTip").textContent = "🎉 你赢了！牌全出完了"; return; }
+  llBusy = true;
+  if(el("llTip")) el("llTip").textContent = "农民 A 思考中…";
+  setTimeout(function(){ llAiTurn("A"); }, 550);
+}
+function llPass(){
+  if(llOver || llBusy) return;
+  if(!llLast){ if(el("llTip")) el("llTip").textContent = "你是领出方，必须出牌"; return; }
+  llSel = []; llRender();
+  llBusy = true;
+  if(el("llTip")) el("llTip").textContent = "农民 A 思考中…";
+  setTimeout(function(){ llAiTurn("A"); }, 500);
+}
+function llAiTurn(who){
+  if(llOver) return;
+  var hand = who === "A" ? llAiA : llAiB;
+  var name = who === "A" ? "农民 A" : "农民 B";
+  var picked = null;
+  if(llWater){ picked = null; }
+  else if(!llLast){ picked = llAiLead(hand); }
+  else { picked = llAiBeat(hand, llLast.ty); }
+  if(picked && picked.length){
+    var text = picked.map(function(c){ return LL_NAME[c.v]; }).join(" ");
+    var tyv = picked.map(function(c){ return c.v; }).sort(function(a,b){ return a-b; });
+    var ty = llTypeOf(tyv);
+    var ids = picked.map(function(c){ return c.__id; });
+    var target = who === "A" ? llAiA : llAiB;
+    var rest = target.filter(function(c){ return ids.indexOf(c.__id) < 0; });
+    if(who === "A") llAiA = rest; else llAiB = rest;
+    llLast = {ty:ty, text:text, who:name};
+    llRender();
+    if(!rest.length){ llOver = true; if(el("llTip")) el("llTip").textContent = "😕 " + name + " 出完了，这局输了"; return; }
+    if(el("llTip")) el("llTip").textContent = name + " 出了 " + text;
+  } else {
+    if(el("llTip")) el("llTip").textContent = name + " 要不起（过）";
+    if(who === "B" && llLast && llLast.who === "B") llLast = null;
+  }
+  if(who === "A"){ setTimeout(function(){ llAiTurn("B"); }, 450); }
+  else {
+    llBusy = false;
+    if(llLast && llLast.who === "农民 B" && !llWater){
+      /* 轮到玩家，若上家是 B，玩家可用上家的牌压 */
+    }
+    if(el("llTip")) el("llTip").textContent = (llLast && llLast.who !== "你") ? ("轮到你了，要压过「" + llLast.text + "」") : "轮到你了，出牌吧";
+  }
+}
+function llAiLead(hand){
+  var low = hand[hand.length-1];
+  return low ? [low] : null;
+}
+function llAiBeat(hand, lastTy){
+  var vals = hand.map(function(c){ return c.v; }).sort(function(a,b){ return a-b; });
+  var cnt = {};
+  vals.forEach(function(v){ cnt[v] = (cnt[v]||0)+1; });
+  var keys = Object.keys(cnt).map(Number).sort(function(a,b){ return a-b; });
+  function pick(vs){ return hand.filter(function(c){ return vs.indexOf(c.v) >= 0; }); }
+  if(lastTy.t === "single"){ var g = keys.filter(function(k){ return k > lastTy.v; }); if(g.length) return pick([g[0]]); }
+  if(lastTy.t === "pair"){ var p = keys.filter(function(k){ return cnt[k] >= 2 && k > lastTy.v; }); if(p.length) return pick([p[0]]).slice(0,2); }
+  if(lastTy.t === "triple"){ var t = keys.filter(function(k){ return cnt[k] >= 3 && k > lastTy.v; }); if(t.length) return pick([t[0]]).slice(0,3); }
+  var four = keys.filter(function(k){ return cnt[k] === 4; });
+  if(four.length) return pick([four[0]]);
+  if(cnt[16] && cnt[17]) return pick([16,17]);
+  return null;
+}
+function llCheatWin(){
+  llOver = true; llHand = []; llSel = []; llRender();
+  if(el("llTip")) el("llTip").textContent = "🏆 作弊成功：手牌直接清空，你赢了";
+}
+function llCheatDeck(){
+  llRestart(true);
+}
+function llCheatWater(){
+  llWater = !llWater;
+  if(el("llWaterBtn")) el("llWaterBtn").textContent = "💧 放水：" + (llWater ? "开" : "关");
+  if(el("llTip")) el("llTip").textContent = llWater ? "作弊已开：两个农民都不敢压你，随便出" : "放水已关，农民开始压牌";
+}
+
+/* ===== 麻将（单机练习：摸打胡） ===== */
+var MJ_TY = ["万","条","筒"];
+var mjWall = [], mjHand = [], mjHeld = false, mjOver = false;
+function mjName(n){ return (n%9+1) + MJ_TY[Math.floor(n/9)]; }
+function mjMakeWall(){
+  var w = [];
+  for(var n=0;n<27;n++) for(var k=0;k<4;k++) w.push(n);
+  for(var i=w.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=w[i]; w[i]=w[j]; w[j]=t; }
+  return w;
+}
+function mjRestart(){
+  mjWall = mjMakeWall(); mjHand = mjWall.splice(0,13); mjHeld = false; mjOver = false;
+  mjRender();
+  if(el("mjTip")) el("mjTip").textContent = "点「摸一张」开始，凑成 4 组面子 + 1 对将就胡";
+}
+function mjRender(){
+  var box = el("mjHand"); if(!box) return;
+  box.innerHTML = "";
+  var sorted = mjHand.slice().sort(function(a,b){ return a-b; });
+  sorted.forEach(function(n){
+    var cntSame = sorted.filter(function(x){ return x===n; }).length;
+    var d = document.createElement("div");
+    d.className = "mj-tile" + (cntSame >= 2 ? " pair" : "");
+    d.innerHTML = "<span>" + (n%9+1) + "</span><span class='t'>" + MJ_TY[Math.floor(n/9)] + "</span>";
+    d.onclick = function(){ mjClick(n); };
+    box.appendChild(d);
+  });
+  if(el("mjInfo")) el("mjInfo").textContent = "手牌 " + mjHand.length + " 张 · 牌山剩余 " + mjWall.length + " 张";
+}
+function mjClick(n){
+  if(mjOver) return;
+  if(!mjHeld){ if(el("mjTip")) el("mjTip").textContent = "先点「摸一张」再打牌"; return; }
+  var i = mjHand.indexOf(n);
+  if(i < 0) return;
+  mjHand.splice(i,1);
+  mjHeld = false;
+  mjRender();
+  if(el("mjTip")) el("mjTip").textContent = "打了 " + mjName(n) + "，再摸一张";
+  if(mjWall.length === 0){ mjOver = true; if(el("mjTip")) el("mjTip").textContent = "牌山摸完了，这局没胡，点「重新开始」"; }
+}
+function mjDraw(){
+  if(mjOver) return;
+  if(mjHeld){ if(el("mjTip")) el("mjTip").textContent = "手上多一张，先打出去"; return; }
+  if(!mjWall.length){ mjOver = true; if(el("mjTip")) el("mjTip").textContent = "牌山空了，点「重新开始」"; return; }
+  var n = mjWall.pop();
+  mjHand.push(n); mjHeld = true;
+  mjRender();
+  if(mjIsWin(mjHand)){
+    mjOver = true;
+    if(el("mjTip")) el("mjTip").textContent = "🎉 胡了！摸到 " + mjName(n) + " 正好成牌";
+    return;
+  }
+  if(el("mjTip")) el("mjTip").textContent = "摸到 " + mjName(n) + "，点一张牌打出去";
+}
+function mjCounts(tiles){
+  var c = new Array(27).fill(0);
+  tiles.forEach(function(n){ c[n]++; });
+  return c;
+}
+function mjMelds(cnt){
+  var i = 0;
+  while(i < 27 && cnt[i] === 0) i++;
+  if(i === 27) return true;
+  if(cnt[i] >= 3){
+    cnt[i] -= 3;
+    var ok = mjMelds(cnt);
+    cnt[i] += 3;
+    if(ok) return true;
+  }
+  if((i % 9) <= 6 && cnt[i+1] > 0 && cnt[i+2] > 0){
+    cnt[i]--; cnt[i+1]--; cnt[i+2]--;
+    var ok2 = mjMelds(cnt);
+    cnt[i]++; cnt[i+1]++; cnt[i+2]++;
+    if(ok2) return true;
+  }
+  return false;
+}
+function mjIsWin(tiles){
+  if(tiles.length % 3 !== 2) return false;
+  var cnt = mjCounts(tiles);
+  for(var i=0;i<27;i++){
+    if(cnt[i] >= 2){
+      cnt[i] -= 2;
+      var ok = mjMelds(cnt);
+      cnt[i] += 2;
+      if(ok) return true;
+    }
+  }
+  return false;
+}
+function mjCheatHint(){
+  if(mjOver){ if(el("mjTip")) el("mjTip").textContent = "这局已经结束了，点「重新开始」"; return; }
+  var base = mjHand.filter(function(){ return true; });
+  if(base.length % 3 === 2) base = base.slice(0, base.length-1);
+  var want = [];
+  for(var n=0;n<27;n++){
+    var t = base.concat([n]);
+    if(mjIsWin(t)) want.push(mjName(n));
+  }
+  if(!want.length){
+    if(el("mjTip")) el("mjTip").textContent = "现在还没听牌，换个手气或点「换一手」";
+  } else if(el("mjTip")) el("mjTip").textContent = "👁 听牌：" + want.join(" / ");
+}
+function mjCheatRedraw(){
+  if(mjWall.length < 13) mjWall = mjMakeWall();
+  mjHand = mjWall.splice(0,13);
+  mjHeld = false; mjOver = false;
+  mjRender();
+  if(el("mjTip")) el("mjTip").textContent = "换了一手新牌，试试运气";
+}
+function mjCheatWin(){
+  var a = [0,0,0, 3,4,5, 9,9,9, 18,19,20, 26,26];
+  mjHand = a; mjHeld = false; mjOver = true;
+  mjRender();
+  if(el("mjTip")) el("mjTip").textContent = "🏆 作弊成功：直接给你摆好一副胡牌（111万 / 345万 / 999万 / 123筒 / 99筒）";
+}
 
 /* ===== 抖音视频 ===== */
 var DY_RAW = "https://cdn.coverr.co/videos/coverr-premium-dancing-on-the-beach-7663/360p.mp4|舞蹈|dancing on the beach~https://cdn.coverr.co/videos/coverr-premium-modern-dance-moves-2610/360p.mp4|舞蹈|modern dance moves~https://cdn.coverr.co/videos/coverr-premium-dancing-on-the-rocky-beach-5336/360p.mp4|舞蹈|dancing on the rocky beach~https://cdn.coverr.co/videos/coverr-silhouette-of-a-girl-dancing-7294/360p.mp4|舞蹈|silhouette of a girl dancing~https://cdn.coverr.co/videos/coverr-mom-and-daughter-dancing-for-mother-s-day-9283/360p.mp4|舞蹈|mom and daughter dancing for mother s day~https://cdn.coverr.co/videos/coverr-dancing-and-singing-in-the-forest-9880/360p.mp4|舞蹈|dancing and singing in the forest~https://cdn.coverr.co/videos/coverr-dancing-in-activewear-1021/360p.mp4|舞蹈|dancing in activewear~https://cdn.coverr.co/videos/coverr-couple-dancing-4825/360p.mp4|舞蹈|couple dancing~https://cdn.coverr.co/videos/coverr-premium-dancing-in-a-bob-marley-t-shirt-9379/360p.mp4|舞蹈|dancing in a bob marley t shirt~https://cdn.coverr.co/videos/coverr-dancing-in-an-empty-building-895/360p.mp4|舞蹈|dancing in an empty building~https://cdn.coverr.co/videos/coverr-dancing-in-the-sunlight-173/360p.mp4|舞蹈|dancing in the sunlight~https://cdn.coverr.co/videos/coverr-dancing-in-an-empty-building-3484/360p.mp4|舞蹈|dancing in an empty building~https://cdn.coverr.co/videos/coverr-dancing-in-an-empty-house-8141/360p.mp4|舞蹈|dancing in an empty house~https://cdn.coverr.co/videos/coverr-dancing-in-empty-building-3289/360p.mp4|舞蹈|dancing in empty building~https://cdn.coverr.co/videos/coverr-dancing-in-room-with-graffiti-9584/360p.mp4|舞蹈|dancing in room with graffiti~https://cdn.coverr.co/videos/coverr-dancing-in-an-abandoned-building-8566/360p.mp4|舞蹈|dancing in an abandoned building~https://cdn.coverr.co/videos/coverr-dancing-in-abandoned-house-3935/360p.mp4|舞蹈|dancing in abandoned house~https://cdn.coverr.co/videos/coverr-dancing-near-the-rocks-4884/360p.mp4|舞蹈|dancing near the rocks~https://cdn.coverr.co/videos/coverr-dancing-by-the-sea-7056/360p.mp4|舞蹈|dancing by the sea~https://cdn.coverr.co/videos/coverr-dancing-near-the-mountains-1707/360p.mp4|舞蹈|dancing near the mountains~https://cdn.coverr.co/videos/coverr-couple-dancing-on-the-beach-1994/360p.mp4|舞蹈|couple dancing on the beach~https://cdn.coverr.co/videos/coverr-dancing-at-the-beach-9212/360p.mp4|舞蹈|dancing at the beach~https://cdn.coverr.co/videos/coverr-dancing-on-the-sand-3165/360p.mp4|舞蹈|dancing on the sand~https://cdn.coverr.co/videos/coverr-dancer-on-the-beach-998/360p.mp4|舞蹈|dancer on the beach~https://cdn.coverr.co/videos/coverr-dancing-in-the-sunlight-on-the-beach-4844/360p.mp4|舞蹈|dancing in the sunlight on the beach~https://cdn.coverr.co/videos/coverr-professional-dancer-at-the-beach-9612/360p.mp4|舞蹈|professional dancer at the beach~https://cdn.coverr.co/videos/coverr-dancing-in-a-flamenco-skirt-430/360p.mp4|舞蹈|dancing in a flamenco skirt~https://cdn.coverr.co/videos/coverr-flamenco-dancer-3170/360p.mp4|舞蹈|flamenco dancer~https://cdn.coverr.co/videos/coverr-dancer-wearing-flamenco-shoes-4353/360p.mp4|舞蹈|dancer wearing flamenco shoes~https://cdn.coverr.co/videos/coverr-dancing-in-flamenco-shoes-7270/360p.mp4|舞蹈|dancing in flamenco shoes~https://cdn.coverr.co/videos/coverr-dancing-puppets-1939/360p.mp4|舞蹈|dancing puppets~https://cdn.coverr.co/videos/coverr-couple-practicing-dance-moves-7228/360p.mp4|舞蹈|couple practicing dance moves~https://cdn.coverr.co/videos/coverr-premium-practicing-a-dance-in-an-abandoned-house-5267/360p.mp4|舞蹈|practicing a dance in an abandoned house~https://cdn.coverr.co/videos/coverr-urban-casual-fashion-close-up/360p.mp4|走秀|urban casual fashion close up~https://cdn.coverr.co/videos/coverr-girl-posing-on-the-edge-of-a-terrace-9533/360p.mp4|走秀|girl posing on the edge of a terrace~https://cdn.coverr.co/videos/coverr-neon-glow-fashion-portrait/360p.mp4|走秀|neon glow fashion portrait~https://cdn.coverr.co/videos/coverr-fashion-hunt-at-outdoor-market/360p.mp4|走秀|fashion hunt at outdoor market~https://cdn.coverr.co/videos/coverr-planes-heading-to-the-runway-8804/360p.mp4|走秀|planes heading to the runway~https://cdn.coverr.co/videos/coverr-premium-a-girl-is-posing-for-photos-on-the-beach-7333/360p.mp4|走秀|a girl is posing for photos on the beach~https://cdn.coverr.co/videos/coverr-two-friends-posing-in-sportswear-9168/360p.mp4|走秀|two friends posing in sportswear~https://cdn.coverr.co/videos/coverr-posing-in-sportswear-4025/360p.mp4|走秀|posing in sportswear~https://cdn.coverr.co/videos/coverr-temp-yrevgrainy1977disco202505231653-mp4-2416/360p.mp4|派对|temp yrevgrainy1977disco202505231653 mp4~https://cdn.coverr.co/videos/coverr-temp-iwx4grainy1977disco202505231653-1-mp4-1736/360p.mp4|派对|temp iwx4grainy1977disco202505231653 1 mp4~https://cdn.coverr.co/videos/coverr-party-at-the-lake-590/360p.mp4|派对|party at the lake~https://cdn.coverr.co/videos/coverr-live-music-concert-5249/360p.mp4|派对|live music concert~https://cdn.coverr.co/videos/coverr-having-fun-at-a-concert-3590/360p.mp4|派对|having fun at a concert~https://cdn.coverr.co/videos/coverr-hanging-out-at-a-concert-476/360p.mp4|派对|hanging out at a concert~https://cdn.coverr.co/videos/coverr-pov-crowd-at-a-concert-4932/360p.mp4|派对|pov crowd at a concert~https://cdn.coverr.co/videos/coverr-delicious-party-food-8246/360p.mp4|派对|delicious party food~https://cdn.coverr.co/videos/coverr-disco-ball-by-a-house-in-the-forest-3216/360p.mp4|派对|disco ball by a house in the forest~https://cdn.coverr.co/videos/coverr-disco-lights-4319/360p.mp4|派对|disco lights~https://cdn.coverr.co/videos/coverr-walking-to-the-mountain-top-8360/360p.mp4|街拍|walking to the mountain top~https://cdn.coverr.co/videos/coverr-premium-a-girl-wearing-a-pink-bikini-and-walking-to-the-sea-7928/360p.mp4|街拍|a girl wearing a pink bikini and walking to the sea~https://cdn.coverr.co/videos/coverr-premium-a-girl-walking-along-water-on-the-seashore-5570/360p.mp4|街拍|a girl walking along water on the seashore~https://cdn.coverr.co/videos/coverr-a-girl-walking-on-a-beach-and-sitting-down-under-a-straw-umbrella-4415/360p.mp4|街拍|a girl walking on a beach and sitting down under a straw umbrella~https://cdn.coverr.co/videos/coverr-a-girl-walking-on-the-rocky-coast-1504/360p.mp4|街拍|a girl walking on the rocky coast~https://cdn.coverr.co/videos/coverr-a-girl-walking-around-the-room-holding-a-laptop-in-her-hands-4901/360p.mp4|街拍|a girl walking around the room holding a laptop in her hands~https://cdn.coverr.co/videos/coverr-temp-gen-3-alpha-turbo-4010599000-parisianstreetfash-m-5-mp4-4750/360p.mp4|街拍|temp gen 3 alpha turbo 4010599000 parisianstreetfash m 5 mp4~https://cdn.coverr.co/videos/coverr-strolling-through-the-city-sidewalk/360p.mp4|街拍|strolling through the city sidewalk~https://cdn.coverr.co/videos/coverr-walking-in-the-middle-of-a-road-2417/360p.mp4|街拍|walking in the middle of a road~https://cdn.coverr.co/videos/coverr-premium-street-lamp-illuminating-the-night-sky-1843/360p.mp4|街拍|street lamp illuminating the night sky~https://cdn.coverr.co/videos/coverr-premium-cityscape-at-night-6016/360p.mp4|街拍|cityscape at night~https://cdn.coverr.co/videos/coverr-the-city-roads-at-night-4076/360p.mp4|街拍|the city roads at night~https://cdn.coverr.co/videos/coverr-cars-in-the-city-at-night-5837/360p.mp4|街拍|cars in the city at night~https://cdn.coverr.co/videos/coverr-a-city-at-night-8720/360p.mp4|街拍|a city at night~https://cdn.coverr.co/videos/coverr-new-york-city-skyline-4563/360p.mp4|街拍|new york city skyline~https://cdn.coverr.co/videos/coverr-clothes-shopping-8976/360p.mp4|街拍|clothes shopping~https://cdn.coverr.co/videos/coverr-premium-friends-walking-on-lisbon-street-8207/360p.mp4|街拍|friends walking on lisbon street~https://cdn.coverr.co/videos/coverr-premium-friends-walking-along-the-street-4365/360p.mp4|街拍|friends walking along the street~https://cdn.coverr.co/videos/coverr-friends-walking-on-the-beach-9140/360p.mp4|街拍|friends walking on the beach~https://cdn.coverr.co/videos/coverr-friends-walking-along-a-seashore-2985/360p.mp4|街拍|friends walking along a seashore~https://cdn.coverr.co/videos/coverr-friends-viewing-the-city-from-on-top-of-a-balcony-9320/360p.mp4|街拍|friends viewing the city from on top of a balcony~https://cdn.coverr.co/videos/coverr-friends-walking-in-the-meadow-8686/360p.mp4|街拍|friends walking in the meadow~https://cdn.coverr.co/videos/coverr-three-friends-walking-5128/360p.mp4|街拍|three friends walking~https://cdn.coverr.co/videos/coverr-walking-on-a-sandy-beach-1950/360p.mp4|街拍|walking on a sandy beach~https://cdn.coverr.co/videos/coverr-people-walking-on-a-rocky-coast-6670/360p.mp4|街拍|people walking on a rocky coast~https://cdn.coverr.co/videos/coverr-a-girl-in-swimwear-walking-on-the-beach-1376/360p.mp4|街拍|a girl in swimwear walking on the beach~https://cdn.coverr.co/videos/coverr-girl-going-on-a-terrace-1089/360p.mp4|街拍|girl going on a terrace~https://cdn.coverr.co/videos/coverr-street-food-5165/360p.mp4|街拍|street food~https://cdn.coverr.co/videos/coverr-walking-with-suitcase-4717/360p.mp4|街拍|walking with suitcase~https://cdn.coverr.co/videos/coverr-urban-wellness-city-jogging/360p.mp4|街拍|urban wellness city jogging~https://cdn.coverr.co/videos/coverr-contemplative-stroll-through-city-streets/360p.mp4|街拍|contemplative stroll through city streets~https://cdn.coverr.co/videos/coverr-young-traveler-with-a-suitcase-crossing-the-street-at-the-crosswalk/360p.mp4|街拍|young traveler with a suitcase crossing the street at the crosswalk~https://cdn.coverr.co/videos/coverr-city-travels-ready-for-departure/360p.mp4|街拍|city travels ready for departure~https://cdn.coverr.co/videos/coverr-a-couple-walking-and-embracing-by-the-shore-7643/360p.mp4|街拍|a couple walking and embracing by the shore~https://cdn.coverr.co/videos/coverr-girl-walking-on-a-rocky-beach-3696/360p.mp4|街拍|girl walking on a rocky beach~https://cdn.coverr.co/videos/coverr-premium-a-girl-walking-along-the-beach-2811/360p.mp4|街拍|a girl walking along the beach~https://cdn.coverr.co/videos/coverr-city-building-at-night-4149/360p.mp4|街拍|city building at night~https://cdn.coverr.co/videos/coverr-walking-across-a-bridge-at-night-3262/360p.mp4|街拍|walking across a bridge at night~https://cdn.coverr.co/videos/coverr-walking-down-the-city-road-7247/360p.mp4|街拍|walking down the city road~https://cdn.coverr.co/videos/coverr-sneakers-walking-201/360p.mp4|街拍|sneakers walking~https://cdn.coverr.co/videos/coverr-a-girl-singing-by-a-table-in-a-field-of-grass-328/360p.mp4|魅力|a girl singing by a table in a field of grass~https://cdn.coverr.co/videos/coverr-a-girl-spends-time-at-an-outdoor-caf-1287/360p.mp4|魅力|a girl spends time at an outdoor caf~https://cdn.coverr.co/videos/coverr-girl-brushing-her-teeth-3981/360p.mp4|魅力|girl brushing her teeth~https://cdn.coverr.co/videos/coverr-premium-close-up-of-a-concentrated-girl-8098/360p.mp4|魅力|close up of a concentrated girl~https://cdn.coverr.co/videos/coverr-close-up-of-a-working-girl-3611/360p.mp4|魅力|close up of a working girl~https://cdn.coverr.co/videos/coverr-premium-a-girl-scrolls-openai-website-5498/360p.mp4|魅力|a girl scrolls openai website~https://cdn.coverr.co/videos/coverr-premium-a-girl-erases-writing-from-the-whiteboard-7993/360p.mp4|魅力|a girl erases writing from the whiteboard~https://cdn.coverr.co/videos/coverr-premium-a-girl-is-typing-something-on-the-whiteboard-3006/360p.mp4|魅力|a girl is typing something on the whiteboard~https://cdn.coverr.co/videos/coverr-premium-a-blonde-girl-has-fun-on-the-beach-8240/360p.mp4|魅力|a blonde girl has fun on the beach~https://cdn.coverr.co/videos/coverr-a-girl-writes-on-the-sticky-note-2469/360p.mp4|魅力|a girl writes on the sticky note~https://cdn.coverr.co/videos/coverr-a-girl-writes-a-reminder-on-a-sticky-note-7378/360p.mp4|魅力|a girl writes a reminder on a sticky note~https://cdn.coverr.co/videos/coverr-a-girl-rubbing-sun-protection-cream-on-her-face-8332/360p.mp4|魅力|a girl rubbing sun protection cream on her face~https://cdn.coverr.co/videos/coverr-a-girl-moves-a-piece-in-a-board-game-she-is-playing-2661/360p.mp4|魅力|a girl moves a piece in a board game she is playing~https://cdn.coverr.co/videos/coverr-a-girl-connecting-her-phone-to-a-music-speaker-at-the-beach-4686/360p.mp4|魅力|a girl connecting her phone to a music speaker at the beach~https://cdn.coverr.co/videos/coverr-a-girl-enjoying-seawater-at-the-beach-3233/360p.mp4|魅力|a girl enjoying seawater at the beach~https://cdn.coverr.co/videos/coverr-a-girl-recording-a-video-on-the-beach-with-her-smartphone-8431/360p.mp4|魅力|a girl recording a video on the beach with her smartphone~https://cdn.coverr.co/videos/coverr-a-girl-tying-her-hair-up-while-standing-on-a-rocky-shore-7879/360p.mp4|魅力|a girl tying her hair up while standing on a rocky shore~https://cdn.coverr.co/videos/coverr-a-beautiful-girl-standing-on-the-rocky-coast-5017/360p.mp4|魅力|a beautiful girl standing on the rocky coast~https://cdn.coverr.co/videos/coverr-a-happy-girl-smiling-while-standing-at-the-coast-282/360p.mp4|魅力|a happy girl smiling while standing at the coast~https://cdn.coverr.co/videos/coverr-a-girl-using-her-smartphone-while-sitting-at-a-caf-9691/360p.mp4|魅力|a girl using her smartphone while sitting at a caf~https://cdn.coverr.co/videos/coverr-a-girl-using-her-smartphone-4982/360p.mp4|魅力|a girl using her smartphone~https://cdn.coverr.co/videos/coverr-a-girl-standing-in-the-house-holding-a-laptop-2405/360p.mp4|魅力|a girl standing in the house holding a laptop~https://cdn.coverr.co/videos/coverr-a-girl-sitting-on-her-couch-while-scrolling-on-a-laptop-9230/360p.mp4|魅力|a girl sitting on her couch while scrolling on a laptop~https://cdn.coverr.co/videos/coverr-a-girl-is-typing-and-drinking-a-hot-beverage-1611/360p.mp4|魅力|a girl is typing and drinking a hot beverage~https://cdn.coverr.co/videos/coverr-a-girl-wearing-many-pieces-of-jewelry-5100/360p.mp4|魅力|a girl wearing many pieces of jewelry~https://cdn.coverr.co/videos/coverr-a-girl-sitting-at-a-table-next-to-a-river-8582/360p.mp4|魅力|a girl sitting at a table next to a river~https://cdn.coverr.co/videos/coverr-a-girl-working-on-her-laptop-3714/360p.mp4|魅力|a girl working on her laptop~https://cdn.coverr.co/videos/coverr-a-girl-typing-on-her-phone-8665/360p.mp4|魅力|a girl typing on her phone~https://cdn.coverr.co/videos/coverr-a-girl-sitting-at-her-table-and-working-on-her-phone-and-laptop-9795/360p.mp4|魅力|a girl sitting at her table and working on her phone and laptop~https://cdn.coverr.co/videos/coverr-a-girl-sitting-by-the-window-and-working-on-her-laptop-3472/360p.mp4|魅力|a girl sitting by the window and working on her laptop~https://cdn.coverr.co/videos/coverr-a-girl-working-at-her-desk-drinking-coffee-2548/360p.mp4|魅力|a girl working at her desk drinking coffee~https://cdn.coverr.co/videos/coverr-a-girl-sitting-at-a-table-taking-a-selfie-5543/360p.mp4|魅力|a girl sitting at a table taking a selfie~https://cdn.coverr.co/videos/coverr-premium-girl-sitting-on-a-rooftop-2749/360p.mp4|魅力|girl sitting on a rooftop~https://cdn.coverr.co/videos/coverr-girl-sitting-on-the-roof-8700/360p.mp4|魅力|girl sitting on the roof~https://cdn.coverr.co/videos/coverr-girl-picking-up-her-phone-5119/360p.mp4|魅力|girl picking up her phone~https://cdn.coverr.co/videos/coverr-girl-talking-on-the-phone-7987/360p.mp4|魅力|girl talking on the phone~https://cdn.coverr.co/videos/coverr-an-attractive-girl-smiling-at-the-camera-1013/360p.mp4|魅力|an attractive girl smiling at the camera~https://cdn.coverr.co/videos/coverr-a-girl-on-the-beach-5016/360p.mp4|魅力|a girl on the beach~https://cdn.coverr.co/videos/coverr-girl-applying-lip-gloss-1699/360p.mp4|魅力|girl applying lip gloss~https://cdn.coverr.co/videos/coverr-putting-a-strand-of-hair-in-place-8820/360p.mp4|魅力|putting a strand of hair in place~https://cdn.coverr.co/videos/coverr-using-a-beauty-blender-6046/360p.mp4|魅力|using a beauty blender~https://cdn.coverr.co/videos/coverr-applying-festive-makeup-6554/360p.mp4|魅力|applying festive makeup~https://cdn.coverr.co/videos/coverr-applying-glitter-with-a-makeup-brush-6561/360p.mp4|魅力|applying glitter with a makeup brush~https://cdn.coverr.co/videos/coverr-makeup-artist-applies-glitter-589/360p.mp4|魅力|makeup artist applies glitter~https://cdn.coverr.co/videos/coverr-hairspray-4586/360p.mp4|魅力|hairspray~https://cdn.coverr.co/videos/coverr-makeup-artist-applies-lipstick-621/360p.mp4|魅力|makeup artist applies lipstick~https://cdn.coverr.co/videos/coverr-gemstone-makeup-2380/360p.mp4|魅力|gemstone makeup~https://cdn.coverr.co/videos/coverr-taking-selfies-at-night-7619/360p.mp4|魅力|taking selfies at night~https://cdn.coverr.co/videos/coverr-cosmic-blue-glitter-makeup-close-up/360p.mp4|魅力|cosmic blue glitter makeup close up~https://cdn.coverr.co/videos/coverr-makeup-with-diamonds-6588/360p.mp4|魅力|makeup with diamonds~https://cdn.coverr.co/videos/coverr-drawing-a-portrait-1909/360p.mp4|魅力|drawing a portrait~https://cdn.coverr.co/videos/coverr-premium-blonde-girl-taking-photos-of-a-crowd-5897/360p.mp4|魅力|blonde girl taking photos of a crowd~https://cdn.coverr.co/videos/coverr-premium-girl-selecting-a-bandanna-at-the-market-2355/360p.mp4|魅力|girl selecting a bandanna at the market~https://cdn.coverr.co/videos/coverr-premium-girl-choosing-a-bandanna-at-the-market-2913/360p.mp4|魅力|girl choosing a bandanna at the market~https://cdn.coverr.co/videos/coverr-friends-taking-a-selfie-at-a-restaurant-7031/360p.mp4|魅力|friends taking a selfie at a restaurant~https://cdn.coverr.co/videos/coverr-premium-a-girl-laying-out-a-towel-on-a-deckchair-2724/360p.mp4|魅力|a girl laying out a towel on a deckchair~https://cdn.coverr.co/videos/coverr-premium-a-girl-photographing-the-sea-with-a-polaroid-camera-5648/360p.mp4|魅力|a girl photographing the sea with a polaroid camera~https://cdn.coverr.co/videos/coverr-premium-a-girl-laying-her-towel-down-on-a-sandy-beach-6560/360p.mp4|魅力|a girl laying her towel down on a sandy beach~https://cdn.coverr.co/videos/coverr-premium-a-girl-spreading-out-a-towel-on-the-beach-8570/360p.mp4|魅力|a girl spreading out a towel on the beach~https://cdn.coverr.co/videos/coverr-premium-a-girl-photographing-the-sea-with-her-smartphone-6110/360p.mp4|魅力|a girl photographing the sea with her smartphone~https://cdn.coverr.co/videos/coverr-a-family-of-swans-swims-in-the-water-1832/360p.mp4|魅力|a family of swans swims in the water~https://cdn.coverr.co/videos/coverr-a-girl-sitting-under-a-beach-umbrella-using-her-smartphone-9705/360p.mp4|魅力|a girl sitting under a beach umbrella using her smartphone~https://cdn.coverr.co/videos/coverr-a-girl-unfolding-a-beach-umbrella-4243/360p.mp4|魅力|a girl unfolding a beach umbrella~https://cdn.coverr.co/videos/coverr-girl-wearing-a-swimsuit-on-the-beach-9738/360p.mp4|魅力|girl wearing a swimsuit on the beach~https://cdn.coverr.co/videos/coverr-blonde-girl-having-fun-on-the-beach-1185/360p.mp4|魅力|blonde girl having fun on the beach~https://cdn.coverr.co/videos/coverr-premium-beach-selfie-time-with-friends/360p.mp4|魅力|beach selfie time with friends~https://cdn.coverr.co/videos/coverr-premium-a-girl-connecting-airpods-to-her-iphone-while-sitting-on-the-beach-6325/360p.mp4|魅力|a girl connecting airpods to her iphone while sitting on the beach~https://cdn.coverr.co/videos/coverr-premium-a-girl-working-on-her-laptop-while-laying-on-the-beach-2760/360p.mp4|魅力|a girl working on her laptop while laying on the beach~https://cdn.coverr.co/videos/coverr-premium-a-girl-taking-a-selfie-on-the-beach-5529/360p.mp4|魅力|a girl taking a selfie on the beach~https://cdn.coverr.co/videos/coverr-premium-girl-taking-photos-of-the-beach-2986/360p.mp4|魅力|girl taking photos of the beach~https://cdn.coverr.co/videos/coverr-girl-blowing-up-a-balloon-1797/360p.mp4|魅力|girl blowing up a balloon~https://cdn.coverr.co/videos/coverr-girl-inflating-a-silver-balloon-5409/360p.mp4|魅力|girl inflating a silver balloon~https://cdn.coverr.co/videos/coverr-girl-wearing-tinsel-8457/360p.mp4|魅力|girl wearing tinsel~https://cdn.coverr.co/videos/coverr-a-red-head-girl-staring-seductively-2093/360p.mp4|魅力|a red head girl staring seductively~https://cdn.coverr.co/videos/coverr-an-attractive-girl-looking-at-the-camera-while-smiling-7176/360p.mp4|魅力|an attractive girl looking at the camera while smiling~https://cdn.coverr.co/videos/coverr-a-girl-draws-a-game-card-with-the-text-have-a-kiss-7210/360p.mp4|魅力|a girl draws a game card with the text have a kiss~https://cdn.coverr.co/videos/coverr-a-girl-tying-her-hair-up-4771/360p.mp4|魅力|a girl tying her hair up~https://cdn.coverr.co/videos/coverr-a-girl-drying-her-hair-with-a-towel-near-the-sea-1156/360p.mp4|魅力|a girl drying her hair with a towel near the sea~https://cdn.coverr.co/videos/coverr-a-girl-sitting-at-the-beach-and-drinking-water-8409/360p.mp4|魅力|a girl sitting at the beach and drinking water~https://cdn.coverr.co/videos/coverr-a-girl-looking-at-christmas-decorations-while-at-the-fair-3207/360p.mp4|魅力|a girl looking at christmas decorations while at the fair~https://cdn.coverr.co/videos/coverr-a-girl-looking-at-christmas-decorations-300/360p.mp4|魅力|a girl looking at christmas decorations~https://cdn.coverr.co/videos/coverr-a-happy-girl-smiling-for-the-camera-8696/360p.mp4|魅力|a happy girl smiling for the camera~https://cdn.coverr.co/videos/coverr-girl-tying-her-hair-up-1735/360p.mp4|魅力|girl tying her hair up~https://cdn.coverr.co/videos/coverr-a-girl-wearing-a-swimsuit-climbing-into-the-pool-4036/360p.mp4|魅力|a girl wearing a swimsuit climbing into the pool~https://cdn.coverr.co/videos/coverr-a-girl-washing-her-arms-in-sea-water-5172/360p.mp4|魅力|a girl washing her arms in sea water~https://cdn.coverr.co/videos/coverr-a-girl-drying-herself-on-the-seashore-with-the-sky-in-the-background-8643/360p.mp4|魅力|a girl drying herself on the seashore with the sky in the background~https://cdn.coverr.co/videos/coverr-a-girl-is-wrapping-a-towel-around-her-shoulders-2048/360p.mp4|魅力|a girl is wrapping a towel around her shoulders~https://cdn.coverr.co/videos/coverr-girl-inspecting-a-bandana-at-the-market-7777/360p.mp4|魅力|girl inspecting a bandana at the market~https://cdn.coverr.co/videos/coverr-casual-selfie-time-outdoors/360p.mp4|魅力|casual selfie time outdoors~https://cdn.coverr.co/videos/coverr-premium-relaxed-selfie-in-the-park/360p.mp4|魅力|relaxed selfie in the park~https://cdn.coverr.co/videos/coverr-beach-selfie-time/360p.mp4|魅力|beach selfie time~https://cdn.coverr.co/videos/coverr-premium-beach-selfie-moment/360p.mp4|魅力|beach selfie moment~https://cdn.coverr.co/videos/coverr-fiery-glance-intense-red-portrait/360p.mp4|魅力|fiery glance intense red portrait~https://cdn.coverr.co/videos/coverr-girl-waving-hello-to-her-followers-4673/360p.mp4|魅力|girl waving hello to her followers~https://cdn.coverr.co/videos/coverr-premium-a-girl-uses-chatgpt-3130/360p.mp4|魅力|a girl uses chatgpt~https://cdn.coverr.co/videos/coverr-top-view-of-a-working-girl-4719/360p.mp4|魅力|top view of a working girl~https://cdn.coverr.co/videos/coverr-a-blonde-girl-attaching-a-flash-to-her-camera-1198/360p.mp4|魅力|a blonde girl attaching a flash to her camera~https://cdn.coverr.co/videos/coverr-girl-recording-a-vlog-4245/360p.mp4|魅力|girl recording a vlog~https://cdn.coverr.co/videos/coverr-girl-shooting-a-vlog-6661/360p.mp4|魅力|girl shooting a vlog~https://cdn.coverr.co/videos/coverr-girl-packs-her-stuff-away-4530/360p.mp4|魅力|girl packs her stuff away~https://cdn.coverr.co/videos/coverr-makeup-artist-putting-diamonds-on-client-s-face-2971/360p.mp4|魅力|makeup artist putting diamonds on client s face~https://cdn.coverr.co/videos/coverr-wiping-eye-makeup-6262/360p.mp4|魅力|wiping eye makeup~https://cdn.coverr.co/videos/coverr-makeup-artist-does-eyeliner-for-client-6611/360p.mp4|魅力|makeup artist does eyeliner for client~https://cdn.coverr.co/videos/coverr-makeup-artist-doing-eye-makeup-443/360p.mp4|魅力|makeup artist doing eye makeup~https://cdn.coverr.co/videos/coverr-mua-does-eye-makeup-4898/360p.mp4|魅力|mua does eye makeup~https://cdn.coverr.co/videos/coverr-makeup-artist-applies-face-powder-6018/360p.mp4|魅力|makeup artist applies face powder~https://cdn.coverr.co/videos/coverr-makeup-artist-applies-red-lipstick-8795/360p.mp4|魅力|makeup artist applies red lipstick~https://cdn.coverr.co/videos/coverr-desk-with-makeup-products-3866/360p.mp4|魅力|desk with makeup products~https://cdn.coverr.co/videos/coverr-makeup-brushes-3138/360p.mp4|魅力|makeup brushes~https://cdn.coverr.co/videos/coverr-blending-makeup-5601/360p.mp4|魅力|blending makeup~https://cdn.coverr.co/videos/coverr-makeup-artist-uses-a-lip-pencil-5107/360p.mp4|魅力|makeup artist uses a lip pencil~https://cdn.coverr.co/videos/coverr-mua-applies-makeup-2141/360p.mp4|魅力|mua applies makeup~https://cdn.coverr.co/videos/coverr-makeup-artist-applying-eyeliner-8306/360p.mp4|魅力|makeup artist applying eyeliner~https://cdn.coverr.co/videos/coverr-beach-selfie-session/360p.mp4|魅力|beach selfie session~https://cdn.coverr.co/videos/coverr-premium-a-girl-working-on-a-laptop-while-laying-on-the-beach-9357/360p.mp4|魅力|a girl working on a laptop while laying on the beach~https://cdn.coverr.co/videos/coverr-premium-a-girl-connecting-airpods-to-her-iphone-while-on-the-beach-355/360p.mp4|魅力|a girl connecting airpods to her iphone while on the beach~https://cdn.coverr.co/videos/coverr-premium-blonde-girl-using-her-phone-near-the-coastline-8076/360p.mp4|魅力|blonde girl using her phone near the coastline~https://cdn.coverr.co/videos/coverr-girl-photographing-the-sea-at-night-7397/360p.mp4|魅力|girl photographing the sea at night~https://cdn.coverr.co/videos/coverr-premium-a-girl-is-gently-stroking-her-dog-6146/360p.mp4|魅力|a girl is gently stroking her dog~https://cdn.coverr.co/videos/coverr-premium-a-girl-photographing-the-sea-8703/360p.mp4|魅力|a girl photographing the sea~https://cdn.coverr.co/videos/coverr-premium-a-girl-using-her-smartphone-while-laying-on-the-beach-5022/360p.mp4|魅力|a girl using her smartphone while laying on the beach~https://cdn.coverr.co/videos/coverr-a-girl-sitting-on-a-deckchair-and-opening-her-laptop-6042/360p.mp4|魅力|a girl sitting on a deckchair and opening her laptop~https://cdn.coverr.co/videos/coverr-a-girl-taking-a-selfie-while-sitting-on-a-deckchair-at-a-resort-1047/360p.mp4|魅力|a girl taking a selfie while sitting on a deckchair at a resort~https://cdn.coverr.co/videos/coverr-a-girl-working-on-her-laptop-while-sitting-on-a-deckchair-at-a-resort-5424/360p.mp4|魅力|a girl working on her laptop while sitting on a deckchair at a resort~https://cdn.coverr.co/videos/coverr-happy-girl-poses-for-a-photo-on-the-beach-5384/360p.mp4|魅力|happy girl poses for a photo on the beach~https://assets.mixkit.co/videos/4269/4269-360.mp4|舞蹈|Audience at a concert~https://assets.mixkit.co/videos/4636/4636-360.mp4|舞蹈|Couple in love dancing hap~https://assets.mixkit.co/videos/1038/1038-360.mp4|舞蹈|Dancer in the dark back vi~https://assets.mixkit.co/videos/51295/51295-360.mp4|舞蹈|Five young people dancing ~https://assets.mixkit.co/videos/33906/33906-360.mp4|舞蹈|Girl dancing on a dark flo~https://assets.mixkit.co/videos/28306/28306-360.mp4|舞蹈|Girl dancing with her earp~https://assets.mixkit.co/videos/40369/40369-360.mp4|舞蹈|Group of hip hop dancers~https://assets.mixkit.co/videos/341/341-360.mp4|舞蹈|Hands raised high on a nig~https://assets.mixkit.co/videos/452/452-360.mp4|舞蹈|Man breakdancing~https://assets.mixkit.co/videos/33899/33899-360.mp4|舞蹈|Young woman dancing under ~https://assets.mixkit.co/videos/4813/4813-360.mp4|女生|Business partners meeting~https://assets.mixkit.co/videos/46656/46656-360.mp4|女生|Happy woman running thru a~https://assets.mixkit.co/videos/25589/25589-360.mp4|女生|Sad and desperate girl, cr~https://assets.mixkit.co/videos/4511/4511-360.mp4|女生|Sad girl looking out the w~https://assets.mixkit.co/videos/25586/25586-360.mp4|女生|Sad girl sitting on the fl~https://assets.mixkit.co/videos/4872/4872-360.mp4|女生|Two coworkers talking and ~https://assets.mixkit.co/videos/43270/43270-360.mp4|女生|Woman typing on her cell p~https://assets.mixkit.co/videos/1114/1114-360.mp4|女生|Woman walking into the oce~https://assets.mixkit.co/videos/1012/1012-360.mp4|女生|Woman walking on beach tow~https://assets.mixkit.co/videos/49698/49698-360.mp4|自然|Forest from a car window i~https://assets.mixkit.co/videos/23327/23327-360.mp4|时尚|Hand selecting through clo~https://assets.mixkit.co/videos/49694/49694-360.mp4|自然|Pink sunset sky from a mov~https://assets.mixkit.co/videos/44556/44556-360.mp4|时尚|Stylish woman leaning in a~https://assets.mixkit.co/videos/44542/44542-360.mp4|时尚|Stylish woman sitting in a~https://assets.mixkit.co/videos/44555/44555-360.mp4|时尚|Stylish woman sitting on a~https://assets.mixkit.co/videos/39874/39874-360.mp4|时尚|Winter fashion cold lookin~https://assets.mixkit.co/videos/805/805-360.mp4|时尚|Woman modeling a short bla~https://assets.mixkit.co/videos/51185/51185-360.mp4|美妆|A young woman delicately a~https://assets.mixkit.co/videos/51177/51177-360.mp4|美妆|A young woman gently rubs ~https://assets.mixkit.co/videos/52039/52039-360.mp4|美妆|A young woman model checks~https://assets.mixkit.co/videos/40556/40556-360.mp4|美妆|Makeup artist powdering a ~https://assets.mixkit.co/videos/44545/44545-360.mp4|美妆|Stylish woman sitting on a~https://assets.mixkit.co/videos/44541/44541-360.mp4|美妆|Young stylish woman in a s~https://assets.mixkit.co/videos/3469/3469-360.mp4|人物|Children playing with a da~https://assets.mixkit.co/videos/4401/4401-360.mp4|人物|Crowds of people cross a s~https://assets.mixkit.co/videos/72/72-360.mp4|人物|Dashboard of a car~https://assets.mixkit.co/videos/4938/4938-360.mp4|人物|Hands of a girl working on~https://assets.mixkit.co/videos/4530/4530-360.mp4|人物|Lovers walking through a l~https://assets.mixkit.co/videos/4835/4835-360.mp4|人物|Office workers hands typin~https://assets.mixkit.co/videos/4344/4344-360.mp4|人物|People dancing at a night ~https://assets.mixkit.co/videos/4840/4840-360.mp4|自然|Woman during a sunset on a~https://assets.mixkit.co/videos/8739/8739-360.mp4|人物|Worried and sad woman, out~https://assets.mixkit.co/videos/4801/4801-360.mp4|人物|Young man sitting scrollin~https://assets.mixkit.co/videos/4026/4026-360.mp4|生活|DJ playing music on stage~https://assets.mixkit.co/videos/236/236-360.mp4|生活|Filling a white cup of cof~https://assets.mixkit.co/videos/4897/4897-360.mp4|生活|Girl reading a book in nat~https://assets.mixkit.co/videos/40766/40766-360.mp4|生活|Man jogging on a pedestria~https://assets.mixkit.co/videos/32809/32809-360.mp4|生活|Man runs past ground level~https://assets.mixkit.co/videos/3090/3090-360.mp4|生活|Modern living room with wo~https://assets.mixkit.co/videos/46893/46893-360.mp4|生活|Party between friends danc~https://assets.mixkit.co/videos/4800/4800-360.mp4|生活|Woman meditating with her ~https://assets.mixkit.co/videos/2213/2213-360.mp4|自然|Waterfall in forest~https://assets.mixkit.co/videos/41576/41576-360.mp4|自然|Going down a curved highwa~https://assets.mixkit.co/videos/4075/4075-360.mp4|自然|Countryside meadow~https://assets.mixkit.co/videos/51585/51585-360.mp4|自然|Flying over a relaxing cre~https://assets.mixkit.co/videos/51500/51500-360.mp4|自然|Aerial view of the beautif~https://assets.mixkit.co/videos/4645/4645-360.mp4|自然|Palm tree on a sunny day~https://assets.mixkit.co/videos/22729/22729-360.mp4|自然|Gloomy forest full of tree~https://assets.mixkit.co/videos/49845/49845-360.mp4|自然|Aerial view of the glass c~https://assets.mixkit.co/videos/49878/49878-360.mp4|城市|Big city at night from an ~https://assets.mixkit.co/videos/4231/4231-360.mp4|城市|Pedestrian walk in Tokyo~https://assets.mixkit.co/videos/1606/1606-360.mp4|城市|City train driving under a~https://assets.mixkit.co/videos/49846/49846-360.mp4|自然|Side by side aerial view o~https://assets.mixkit.co/videos/40746/40746-360.mp4|城市|Night walk through the str~https://assets.mixkit.co/videos/43150/43150-360.mp4|旅行|Hiking couple taking a sel~https://assets.mixkit.co/videos/5363/5363-360.mp4|自然|Beautiful coast with motor~https://assets.mixkit.co/videos/50267/50267-360.mp4|自然|Natural landscape with a r~https://assets.mixkit.co/videos/41574/41574-360.mp4|旅行|Walking a path that crosse~https://assets.mixkit.co/videos/5002/5002-360.mp4|自然|Landscape of a lake during~https://assets.mixkit.co/videos/44495/44495-360.mp4|旅行|Romantic couple walk along~https://assets.mixkit.co/videos/4852/4852-360.mp4|旅行|Traveling on an empty road~https://assets.mixkit.co/videos/4065/4065-360.mp4|旅行|Flight getting ready for d~https://assets.mixkit.co/videos/43483/43483-360.mp4|运动|One on one in a soccer gam~https://assets.mixkit.co/videos/40248/40248-360.mp4|运动|Man doing push ups using d~https://assets.mixkit.co/videos/780/780-360.mp4|运动|Silhouette of woman stretc~https://assets.mixkit.co/videos/40969/40969-360.mp4|运动|Boxer is knocked out when ~https://assets.mixkit.co/videos/66/66-360.mp4|运动|Parked red sports car~https://assets.mixkit.co/videos/3371/3371-360.mp4|自然|Snowy hills with clouds~https://assets.mixkit.co/videos/50/50-360.mp4|运动|Red sports car side view~https://assets.mixkit.co/videos/3351/3351-360.mp4|自然|Tourists skiing on a snowy~https://assets.mixkit.co/videos/49231/49231-360.mp4|美食|Vegetables into the pan in~https://assets.mixkit.co/videos/40524/40524-360.mp4|美食|Top view of a woman slicin~https://assets.mixkit.co/videos/10434/10434-360.mp4|美食|Rinsing strawberries, appl~https://assets.mixkit.co/videos/43925/43925-360.mp4|美食|Preparing a bowl with yogu";
