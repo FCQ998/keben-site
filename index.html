@@ -209,6 +209,7 @@
   .game-bar{flex-shrink:0;display:flex;gap:10px;padding:0 12px 14px;}
   .gb{flex:1;height:44px;border-radius:13px;border:1px solid #ecdfc2;background:#fffdf7;color:#8a6a1f;font-size:14px;font-weight:600;cursor:pointer;}
   /* ==== 排行榜 ==== */
+  .avatar video{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;}
   .rank-hero{position:relative;margin:10px 12px;padding:18px 16px;border-radius:22px;
     background:radial-gradient(120% 120% at 50% 0%,#fff6d6 0%,#f7e6b8 45%,#ead39a 100%);
     box-shadow:0 14px 30px rgba(140,105,30,.26),inset 0 -3px 0 rgba(160,120,40,.18);
@@ -221,6 +222,7 @@
   .rank-sub{font-size:12px;color:#8a6a1f;margin-top:4px;}
   .rank-badge{display:inline-block;margin-top:10px;padding:5px 14px;border-radius:999px;font-size:12px;font-weight:700;
     color:#fff;background:linear-gradient(160deg,#b98d31,#8a6516);box-shadow:0 6px 14px rgba(140,105,30,.3);}
+  .rank-back{display:block;margin:0 12px 10px auto;padding:7px 14px;border-radius:11px;border:1px solid #ecdfc2;background:#fffdf7;color:#8a6a1f;font-size:12.5px;font-weight:700;box-shadow:0 3px 0 #e9dcc0;}
   .rank-card{margin:0 12px 10px;padding:14px;border-radius:18px;background:linear-gradient(180deg,#fffdf7,#faf1dc);
     box-shadow:0 6px 0 #efe0c3,0 12px 22px rgba(140,105,30,.14);border:1px solid #f0e2c6;}
   .rank-card-t{font-size:14px;font-weight:800;color:#5a4114;}
@@ -904,6 +906,7 @@
       <div class="rank-sub">报名后每赢一局自动 +1 胜场 · 全部游戏通用</div>
       <div class="rank-badge" id="rankBadge">未报名</div>
     </div>
+    <button class="rank-back" onclick="setTab('card')">‹ 返回多功能</button>
     <div class="rank-card" id="rankFormCard">
       <div class="rank-card-t">🙋 点击报名</div>
       <div class="rank-card-s">起个名字，赢一局就上榜</div>
@@ -1250,7 +1253,6 @@
   <!-- 底部导航 -->
   <nav class="bottom-nav" id="bottomNav">
     <button class="nav-item on" data-tab="home" onclick="setTab('home')"><span class="ni-ic">🏠</span><span class="ni-tx">介绍</span></button>
-    <button class="nav-item" data-tab="rank" onclick="setTab('rank')"><span class="ni-ic">🏆</span><span class="ni-tx">排行榜</span></button>
     <button class="nav-item" data-tab="card" onclick="setTab('card')"><span class="ni-ic">🧩</span><span class="ni-tx">多功能</span></button>
     <button class="nav-item" data-tab="me" onclick="setTab('me')"><span class="ni-ic">👤</span><span class="ni-tx">个人</span></button>
   </nav>
@@ -1441,6 +1443,9 @@ function applyTheme(){
   root.setProperty("--accent", t.accent || "#4f8cff");
 }
 
+function isVidUrl(u){
+  return /^data:video\//i.test(u || "") || /\.(mp4|webm|m4v|mov|ogv)(\?|#|$)/i.test(u || "");
+}
 /* 渲染首页 */
 function renderHome(){
   applyTheme();
@@ -1460,9 +1465,14 @@ function renderHome(){
   menu.innerHTML = "";
   data.menus.forEach(function(m){
     var name = m.name || "入口";
-    var avatar = m.icon
-      ? '<div class="avatar '+m.cls+'"><img src="'+m.icon+'" alt="'+name+'"></div>'
-      : '<div class="avatar '+m.cls+'" style="background:linear-gradient(145deg,'+m.g1+','+m.g2+');">'+m.ico+'</div>';
+    var avatar;
+    if(m.icon && isVidUrl(m.icon)){
+      avatar = '<div class="avatar '+m.cls+'" style="background:linear-gradient(145deg,'+(m.g1||"#4f8cff")+','+(m.g2||"#6b6bff")+');"><video src="'+m.icon+'" autoplay loop muted playsinline webkit-playsinline preload="metadata"></video></div>';
+    } else if(m.icon){
+      avatar = '<div class="avatar '+m.cls+'"><img src="'+m.icon+'" alt="'+name+'"></div>';
+    } else {
+      avatar = '<div class="avatar '+m.cls+'" style="background:linear-gradient(145deg,'+m.g1+','+m.g2+');">'+m.ico+'</div>';
+    }
     var item = document.createElement("div");
     item.className = "item";
     item.innerHTML = avatar + '<span>'+name+'</span>';
@@ -1622,6 +1632,14 @@ function openPop(m){
       box.appendChild(p);
     }
     (m.imgs || []).forEach(function(u){
+      if(isVidUrl(u)){
+        var vd = document.createElement("video");
+        vd.src = u; vd.autoplay = true; vd.loop = true; vd.muted = true;
+        vd.setAttribute("playsinline", ""); vd.setAttribute("webkit-playsinline", "");
+        vd.style.cssText = "width:100%;border-radius:12px;margin-bottom:10px;display:block;background:#000;";
+        box.appendChild(vd);
+        return;
+      }
       var im = document.createElement("img");
       im.src = u; im.alt = name;
       box.appendChild(im);
@@ -1745,9 +1763,9 @@ function renderAdminCards(){
 
       '<div class="e-pane on" data-p="base">'+
         '<label>入口名称</label><input id="name-'+k+'">'+
-        '<label>入口头像（可上传，留空用默认图标）</label><input id="icon-'+k+'">'+
-        '<label class="upload-btn" for="fileIcon-'+k+'">🖼 上传头像</label>'+
-        '<input type="file" id="fileIcon-'+k+'" class="file-input" accept="image/*">'+
+        '<label>入口头像（可填图片 / GIF 动图 / MP4 动图链接，留空用默认图标）</label><input id="icon-'+k+'" placeholder="https://.../cat.gif 或 https://.../cat.mp4">'+
+        '<label class="upload-btn" for="fileIcon-'+k+'">🖼 上传头像（GIF 可直接传，MP4 请填链接）</label>'+
+        '<input type="file" id="fileIcon-'+k+'" class="file-input" accept="image/*,video/mp4,video/webm">'+
         '<div class="bc-two">'+
           '<div><label>头像渐变-起始色</label><input type="color" id="av1-'+k+'" style="height:40px;padding:4px;"></div>'+
           '<div><label>头像渐变-结束色</label><input type="color" id="av2-'+k+'" style="height:40px;padding:4px;"></div>'+
@@ -2192,6 +2210,14 @@ function bindIconUpload(fileId, inputId){
   el(fileId).addEventListener("change", function(e){
     var f = e.target.files[0];
     if(!f) return;
+    var isVid = /^video\//.test(f.type || "");
+    if(isVid){
+      alert("视频动图体积太大，不能直接存进页面。\n请先把视频上传到图床/视频托管，拿到 mp4 链接后粘到上面的输入框。");
+      e.target.value = ""; return;
+    }
+    if(f.size > 1.5 * 1024 * 1024){
+      alert("这张图有点大（" + Math.round(f.size/1024) + "KB），存进页面会让云端变慢。\n建议先压缩，或直接用外链地址。");
+    }
     fileToDataURL(f).then(function(url){ el(inputId).value = url; }).catch(function(err){ alert(err.message); });
     e.target.value = "";
   });
@@ -3795,7 +3821,8 @@ function setTab(k){
   var nav = document.getElementById("bottomNav");
   if(nav) nav.style.display = "flex";
   var items = document.querySelectorAll(".nav-item");
-  for(var i=0;i<items.length;i++){ items[i].classList.toggle("on", items[i].getAttribute("data-tab") === k); }
+  var navKey = (k === "rank") ? "card" : k;
+  for(var i=0;i<items.length;i++){ items[i].classList.toggle("on", items[i].getAttribute("data-tab") === navKey); }
   if(k === "card") initChat();
   if(el("botFab")) el("botFab").style.display = (k === "card" || !ensureBot().on) ? "none" : "flex";
   if(k === "me") refreshMe();
@@ -3850,6 +3877,7 @@ var CHAT_CH = null, CHAT_MODE = "list", CHAT_BUSY = false;
 
 /* ===== 功能面板（小入口） ===== */
 var HUB_DEF = [
+  {key:"rank",    name:"排行榜",  ic:"🏆", act:"rank"},
   {key:"chat",    name:"AI聊天",  ic:"💬", act:"chat"},
   {key:"gomoku",  name:"五子棋",  ic:"⚫", act:"gomoku"},
   {key:"chess",   name:"象棋",    ic:"♟️", act:"chess"},
@@ -3866,6 +3894,9 @@ function ensureHub(){
     data.hub = HUB_DEF.map(function(h){ return {key:h.key, name:h.name, ic:h.ic, act:h.act, on:true, url:""}; });
   }
   data.hub = data.hub.filter(function(h){ return h.key !== "engines"; });
+  if(!data.hub.some(function(h){ return h.key === "rank"; })){
+    data.hub.unshift({key:"rank", name:"排行榜", ic:"🏆", act:"rank", on:true, url:""});
+  }
   ["landlord","snake","mahjong"].forEach(function(k){
     if(!data.hub.some(function(h){ return h.key === k; })){
       var def = HUB_DEF.filter(function(h){ return h.key === k; })[0];
@@ -3931,6 +3962,7 @@ function qqJumpFull(){
   window.open("https://tool.gljlw.com/qq/?qq=" + QQ_LAST, "_blank");
 }
 function hubGo(act, url){
+  if(act === "rank"){ setTab("rank"); return; }
   if(act === "chat"){ if(CHAT_CH) chatOpen(CHAT_CH); else chatOpen(ensureChannels()[0].key); }
   else if(act === "gomoku"){ showPane("paneGomoku"); initGomoku(); }
   else if(act === "chess"){ showPane("paneChess"); initChess(); }
