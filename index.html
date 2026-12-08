@@ -200,6 +200,8 @@
   .hub-item .nm{font-size:12.5px;font-weight:600;color:#3a2f1d;text-align:center;line-height:1.3;}
   .board-wrap{flex:1;display:flex;align-items:center;justify-content:center;padding:10px;min-height:0;}
   .board-wrap canvas{max-width:100%;max-height:100%;border-radius:12px;box-shadow:0 10px 26px rgba(90,70,30,.16);touch-action:manipulation;}
+  .cheat-bar{display:flex;gap:6px;margin:2px 8px 8px;flex-wrap:wrap;}
+  .cheat-bar .gb{flex:1 1 auto;min-width:0;font-size:11.5px;padding:7px 4px;white-space:nowrap;}
   .g-status{flex-shrink:0;padding:6px 14px 4px;text-align:center;font-size:13px;color:#6b5b3a;}
   .game-bar{flex-shrink:0;display:flex;gap:10px;padding:0 12px 14px;}
   .gb{flex:1;height:44px;border-radius:13px;border:1px solid #ecdfc2;background:#fffdf7;color:#8a6a1f;font-size:14px;font-weight:600;cursor:pointer;}
@@ -601,6 +603,16 @@
       </div>
       <div class="board-wrap"><canvas id="gomokuCv"></canvas></div>
       <div class="g-status" id="gomokuTip">你执黑，先手</div>
+      <div class="cheat-bar">
+        <button class="gb primary" style="flex:1.25;" onclick="cheatWin()">🏆 一键赢</button>
+        <button class="gb" onclick="cheatFill4()">➕ 补四连</button>
+        <button class="gb" onclick="cheatClearBoard()">🧹 清空</button>
+      </div>
+      <div class="cheat-bar">
+        <button class="gb" id="cheatWaterBtn" onclick="cheatWater()">💧 放水：关</button>
+        <button class="gb" onclick="cheatUndo()">↩ 悔棋</button>
+        <button class="gb" id="cheatPeekBtn" onclick="cheatPeek()">👁 透视：关</button>
+      </div>
       <div class="game-bar">
         <button class="gb" id="gomokuPauseBtn" onclick="toggleGomokuPause()">⏸ 停止</button>
         <button class="gb mid" onclick="closeSub()">‹ 返回</button>
@@ -3686,9 +3698,99 @@ function closeSub(){
 
 /* ===== 五子棋 ===== */
 var G_SIZE = 15, G_CELL = 24, gBoard = [], gTurn = 1, gOver = false, gLast = null, gPaused = false;
+var G_WATER = false, G_PEEK = false, G_HIST = [];
+function toggleCheatPanel(){
+  var p = el("cheatPanel"); if(!p) return;
+  p.style.display = (p.style.display === "none" || !p.style.display) ? "flex" : "none";
+}
+function cheatWater(){
+  G_WATER = !G_WATER;
+  if(el("cheatWaterBtn")) el("cheatWaterBtn").textContent = "💧 AI 放水：" + (G_WATER ? "开" : "关");
+  setGomokuTip(G_WATER ? "作弊已开：AI 现在会乱走，慢慢下吧" : "放水已关，AI 认真起来了");
+  drawGomoku();
+}
+function cheatPeek(){
+  G_PEEK = !G_PEEK;
+  if(el("cheatPeekBtn")) el("cheatPeekBtn").textContent = "👁 透视：" + (G_PEEK ? "开" : "关");
+  drawGomoku();
+}
+function cheatUndo(){
+  if(!G_HIST.length){ setGomokuTip("没得悔了"); return; }
+  var back = 1;
+  var last = G_HIST[G_HIST.length-1];
+  if(last[2] === 2) back = 2;
+  if(G_HIST.length >= 2 && G_HIST[G_HIST.length-2][2] === 2) back = 2;
+  for(var i=0;i<back && G_HIST.length;i++){
+    var h = G_HIST.pop();
+    gBoard[h[0]][h[1]] = 0;
+  }
+  var lh = G_HIST[G_HIST.length-1];
+  gLast = lh ? [lh[0], lh[1]] : null;
+  gOver = false;
+  setGomokuTip("悔棋成功，接着下");
+  drawGomoku();
+}
+function cheatClearBoard(){
+  for(var x=0;x<G_SIZE;x++) for(var y=0;y<G_SIZE;y++) gBoard[x][y] = 0;
+  G_HIST = []; gLast = null; gOver = false;
+  setGomokuTip("棋盘已清空，你先手");
+  drawGomoku();
+}
+function cheatWin(){
+  if(gOver){ setGomokuTip("这局已经结束了，点「重新开始」"); return; }
+  var found = null, x, y;
+  for(x=0;x<G_SIZE && !found;x++){
+    for(y=0;y<G_SIZE;y++){
+      if(gBoard[x][y]) continue;
+      gBoard[x][y] = 1;
+      if(gomokuWin(x,y,1)){ found = [x,y]; gBoard[x][y] = 0; break; }
+      gBoard[x][y] = 0;
+    }
+  }
+  if(found){ placeGomoku(found[0], found[1], 1); return; }
+  /* 没有现成的四连就硬造一条五连 */
+  var made = false;
+  for(y=0;y<G_SIZE && !made;y++){
+    for(x=0;x<=G_SIZE-5 && !made;x++){
+      var ok = true;
+      for(var i=0;i<5;i++){ if(gBoard[x+i][y]){ ok = false; break; } }
+      if(!ok) continue;
+      for(var i2=0;i2<5;i2++) gBoard[x+i2][y] = 1;
+      G_HIST.push([x+4,y,1]);
+      gLast = [x+4,y];
+      drawGomoku();
+      gOver = true;
+      setGomokuTip("🎉 你赢了！（作弊模式）");
+      made = true;
+    }
+  }
+  if(!made) setGomokuTip("棋盘太满了，清一下再作弊吧");
+}
+function cheatFill4(){
+  if(gOver){ setGomokuTip("这局已经结束了，点「重新开始」"); return; }
+  var best = null, bestS = -1;
+  for(var x=0;x<G_SIZE;x++){
+    for(var y=0;y<G_SIZE;y++){
+      if(gBoard[x][y]) continue;
+      var sc = gomokuScore(x,y,1);
+      if(sc > bestS){ bestS = sc; best = [x,y]; }
+    }
+  }
+  if(best && bestS > 0){
+    placeGomoku(best[0], best[1], 1);
+    if(!gOver) setGomokuTip("已补最强一手（分 " + Math.round(bestS) + "），接着下");
+  } else {
+    var cc = 7;
+    if(!gBoard[cc][cc]){
+      for(var i=0;i<4;i++){ gBoard[cc+i][cc] = 1; G_HIST.push([cc+i,cc,1]); }
+      gLast = [cc+3,cc]; drawGomoku();
+      setGomokuTip("给你摆了四连，下一子就五连了");
+    } else setGomokuTip("中间被占了，先用「清空棋盘」");
+  }
+}
 function initGomoku(){
   gBoard = []; for(var i=0;i<G_SIZE;i++){ gBoard.push(new Array(G_SIZE).fill(0)); }
-  gTurn = 1; gOver = false; gLast = null; gPaused = false;
+  gTurn = 1; gOver = false; gLast = null; gPaused = false; G_HIST = [];
   if(el("gomokuPauseBtn")) el("gomokuPauseBtn").textContent = "⏸ 停止";
   setGomokuTip("你执黑，先手");
   drawGomoku();
@@ -3736,6 +3838,17 @@ function drawGomoku(){
       }
     }
   }
+  if(G_PEEK && !gOver){
+    var pv = gomokuBest(2);
+    if(pv){
+      var px = G_CELL/2 + pv[0]*G_CELL, py = G_CELL/2 + pv[1]*G_CELL;
+      ctx.strokeStyle = "#e0413a"; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(px, py, G_CELL/2 - 3, 0, 7); ctx.stroke();
+      ctx.fillStyle = "rgba(224,65,58,.9)"; ctx.font = Math.round(G_CELL*0.55)+"px sans-serif";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText("?", px, py);
+    }
+  }
 }
 function toggleGomokuPause(){
   gPaused = !gPaused;
@@ -3755,12 +3868,19 @@ function gomokuClick(e){
   if(gOver) return;
   setTimeout(function(){
     if(gPaused) return;
-    var mv = gomokuBest(2);
+    var mv = null;
+    if(G_WATER && Math.random() < 0.7){
+      var cand = [];
+      for(var ix=0;ix<G_SIZE;ix++) for(var iy=0;iy<G_SIZE;iy++){ if(!gBoard[ix][iy] && gomokuNear(ix,iy)) cand.push([ix,iy]); }
+      mv = cand.length ? cand[Math.floor(Math.random()*cand.length)] : gomokuBest(2);
+    } else {
+      mv = gomokuBest(2);
+    }
     if(mv) placeGomoku(mv[0], mv[1], 2);
   }, 320);
 }
 function placeGomoku(x,y,c){
-  gBoard[x][y] = c; gLast = [x,y];
+  gBoard[x][y] = c; gLast = [x,y]; G_HIST.push([x,y,c]);
   drawGomoku();
   if(gomokuWin(x,y,c)){ gOver = true; setGomokuTip(c===1 ? "🎉 你赢了！" : "😕 AI 赢了，再来一局"); return; }
   setGomokuTip(c===1 ? "AI 思考中…" : "轮到你落子");
@@ -3841,10 +3961,10 @@ function isRed(p){ return p && p === p.toUpperCase(); }
 function chessCvSetup(){
   var cv = el("chessCv"); if(!cv) return null;
   var wrap = cv.parentNode;
-  var cw = Math.min(wrap.clientWidth - 8, 360);
+  var cw = Math.max(240, Math.min(wrap.clientWidth - 8, 360));
   var cell = Math.floor(cw / 9);
   var w = cell * 9, h = cell * 10;
-  var maxH = wrap.clientHeight - 8;
+  var maxH = Math.max(280, wrap.clientHeight - 8);
   if(h > maxH){ cell = Math.floor(maxH / 10); w = cell*9; h = cell*10; }
   var dpr = window.devicePixelRatio || 1;
   cv.width = w*dpr; cv.height = h*dpr;
@@ -3986,9 +4106,10 @@ function chessClick(e){
   if(cSel){
     var ok = cDots.some(function(d){ return d[0]===x && d[1]===y; });
     if(ok){
+      var eaten = cBoard[y][x];
       cBoard[y][x] = cBoard[cSel[1]][cSel[0]];
       cBoard[cSel[1]][cSel[0]] = null;
-      if(cBoard[y][x] === "k"){ cOver = true; setChessTip("🎉 你赢了！老将被吃"); cSel=null; cDots=[]; drawChess(); return; }
+      if(eaten === "k"){ cOver = true; setChessTip("🎉 你赢了！吃掉对方老将"); cSel=null; cDots=[]; drawChess(); return; }
       cSel = null; cDots = [];
       cTurn = 2; setChessTip("AI 思考中…"); drawChess();
       setTimeout(function(){ if(!cPaused) chessAI(); }, 380);
@@ -4021,9 +4142,10 @@ function chessAI(){
   all.sort(function(a,b){ return b.s - a.s; });
   var mv = all[0];
   var pc = cBoard[mv.from[1]][mv.from[0]];
+  var capped = cBoard[mv.to[1]][mv.to[0]];
   cBoard[mv.to[1]][mv.to[0]] = pc;
   cBoard[mv.from[1]][mv.from[0]] = null;
-  if(pc === "k"){ cOver = true; setChessTip("😕 AI 吃了你的老将，再来一局"); drawChess(); return; }
+  if(capped === "K"){ cOver = true; setChessTip("😕 AI 吃了你的老将，点「重新开始」再来"); drawChess(); return; }
   cTurn = 1; setChessTip("轮到你走棋"); drawChess();
 }
 function restartChess(){ initChess(); }
