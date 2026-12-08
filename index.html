@@ -3724,7 +3724,7 @@ function entryPriceRow(k){
   var h = '<div class="ec-sec-t" style="margin-top:12px;">💰 分类型价格（留空则用入口统一价）</div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;">';
   CARD_TYPES.forEach(function(t){
     h += '<label style="display:flex;align-items:center;gap:4px;font-size:12px;color:#5b6577;">' + t.name
-      + '<input class="ec-price-in" data-k="' + k + '" data-t="' + t.key + '" value="' + (pr[t.key] || "") + '" inputmode="decimal" style="width:58px;height:30px;border:1px solid #eceef2;border-radius:8px;padding:0 6px;font-size:12.5px;"></label>';
+      + '<input class="ec-price-in" id="pr-' + k + '-' + t.key + '" data-k="' + k + '" data-t="' + t.key + '" value="' + (pr[t.key] || "") + '" inputmode="decimal" style="width:58px;height:30px;border:1px solid #eceef2;border-radius:8px;padding:0 6px;font-size:12.5px;"></label>';
   });
   h += '</div>';
   h += '<button type="button" class="ec-mini" style="margin-top:8px;" onclick="saveEntryPrices(\'' + k + '\')">💾 保存价格</button>';
@@ -3767,8 +3767,12 @@ function renderEntryTypes(k){
       entryType[k] = t.key;
       var mm = data.menus.filter(function(x){ return x.key === k; })[0];
       if(mm) mm.entryType = t.key;
+      var ta = el("ec-" + k);
+      var had = ta && (ta.value || "").trim();
+      if(ta) ta.value = "";
       renderEntryTypes(k);
       saveData();
+      if(had){ alert("已切成「" + t.name + "」，上面的卡密框已清空 → 重新粘贴要存的卡密，再点「✅ 保存卡密」"); }
     };
     box.appendChild(b);
   });
@@ -3832,7 +3836,7 @@ function renderEntryCards(){
         entryPriceRow(k)+
         '<div class="ec-sec-t" style="margin-top:12px;">🎫 我的卡密</div>'+
         '<div class="ec-types" id="ecTypes-'+k+'"></div>'+
-        '<textarea id="ec-'+k+'" rows="3" style="font-family:monospace;font-size:12.5px;margin-top:8px;" placeholder="一行一张，粘在这里 → 点下面按钮入库"></textarea>'+
+        '<textarea id="ec-'+k+'" rows="3" style="font-family:monospace;font-size:12.5px;margin-top:8px;" placeholder="一行一张，粘在这里 → 点「✅ 保存卡密」入库（换类型会清空此框）"></textarea>'+
         '<div class="ec-btns" style="margin-top:8px;">'+
           '<button type="button" class="ec-mini" style="font-weight:700;" onclick="pasteEntryCards('+"'"+k+"'"+')">✅ 保存卡密</button>'+
           '<button type="button" class="ec-mini" onclick="copyEntryCards('+"'"+k+"'"+')">📋 复制未用</button>'+
